@@ -11,6 +11,9 @@
   <!-- html2canvas untuk Export PNG Resolusi Tinggi 3x (3072 x 2220) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
+  <!-- jsPDF untuk Export Langsung ke File PDF (A4 Landscape) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
   <!-- Google Fonts: Montserrat & Great Vibes -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -205,7 +208,7 @@
     </div>
 
     <!-- Tombol Aksi Utama -->
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <button
         type="button"
         onclick="resetDefault()"
@@ -220,12 +223,24 @@
       <button
         type="button"
         onclick="window.print()"
-        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 text-xs font-bold transition flex items-center gap-1.5"
+        class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 text-xs font-bold transition flex items-center gap-1.5"
       >
         <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
         </svg>
-        <span>Cetak / PDF (A4)</span>
+        <span>Cetak</span>
+      </button>
+
+      <button
+        type="button"
+        id="btn-export-pdf"
+        onclick="downloadPDF()"
+        class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 via-red-600 to-red-700 hover:from-rose-500 hover:to-red-600 text-white text-xs font-extrabold shadow-lg transition flex items-center gap-1.5"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        <span>Download PDF</span>
       </button>
 
       <button
@@ -862,7 +877,7 @@
                 <stop offset="100%" stop-color="#002e59" />
               </radialGradient>
 
-              <!-- Gradien Pita Emas Metalik Meruncing (Sama persis Certificate Training Template_2.jpg) -->
+              <!-- Gradien Pita Emas Metalik Meruncing -->
               <linearGradient id="ribbonGoldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#9e6d1c" />
                 <stop offset="12%" stop-color="#cf9f3c" />
@@ -884,7 +899,7 @@
                 <stop offset="100%" stop-color="#8a0d13" />
               </linearGradient>
 
-              <!-- Gradien Koin Medali Emas 3D Presisi (Badge JAC Vertificate.png) -->
+              <!-- Gradien Koin Medali Emas 3D Presisi -->
               <linearGradient id="medalCoinGrad" x1="0%" y1="15%" x2="100%" y2="85%">
                 <stop offset="0%" stop-color="#c5962c" />
                 <stop offset="28%" stop-color="#f7e48b" />
@@ -910,7 +925,7 @@
                 <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.32" />
               </filter>
 
-              <!-- Clip Path Area Biru Atas: Ujung kiri/kanan di y=488, melengkung S halus menuju pusat medali (512, 525) -->
+              <!-- Clip Path Area Biru Atas -->
               <clipPath id="upperRoyalClip">
                 <path d="M 0 0 L 1024 0 L 1024 488 C 909 516, 739 514, 560 521 C 536 522, 522 524, 512 525 C 502 524, 488 522, 464 521 C 285 514, 115 516, 0 488 Z" />
               </clipPath>
@@ -919,7 +934,7 @@
             <!-- Latar Bawah Putih Bersih (#ffffff) -->
             <rect x="0" y="0" width="1024" height="740" fill="#ffffff" />
 
-            <!-- Bingkai Garis Emas Bawah Bersudut Lengkung Cekung ke Dalam (Scooped Corners sesuai Certificate Training Template_2.jpg) -->
+            <!-- Bingkai Garis Emas Bawah Bersudut Lengkung Cekung ke Dalam -->
             <path
               d="M 18 508 L 18 698 A 40 40 0 0 1 58 738 L 966 738 A 40 40 0 0 1 1006 698 L 1006 508"
               fill="none"
@@ -933,13 +948,13 @@
               <g id="guilloche-layer" stroke="rgba(255,255,255,0.105)" stroke-width="1.0" fill="none"></g>
             </g>
 
-            <!-- Pita Lengkung Merah Crimson (Meruncing Tajam di Ujung Kiri/Kanan y=490, Lebar 30px di Tengah) -->
+            <!-- Pita Lengkung Merah Crimson -->
             <path
               d="M 0 489.5 C 125 521, 300 527, 464 538 L 560 538 C 724 527, 899 521, 1024 489.5 L 1024 491 C 914 531, 739 543, 560 568 L 464 568 C 285 543, 110 531, 0 491 Z"
               fill="url(#crimsonBandGrad)"
             />
 
-            <!-- Pita Emas Metalik Meruncing (Meruncing Tajam di Ujung Kiri/Kanan y=488, Lebar 17px di Tengah) -->
+            <!-- Pita Emas Metalik Meruncing -->
             <path
               d="M 0 488 C 115 516, 285 514, 464 521 L 560 521 C 739 514, 909 516, 1024 488 L 1024 489.5 C 899 521, 724 527, 560 538 L 464 538 C 300 527, 125 521, 0 489.5 Z"
               fill="url(#ribbonGoldGrad)"
@@ -973,16 +988,16 @@
               <circle cx="512" cy="554" r="43.2" fill="none" stroke="#8a5b10" stroke-width="1.15" />
               <circle cx="512" cy="554" r="40.2" fill="none" stroke="#8a5b10" stroke-width="0.95" />
 
-              <!-- Sepasang Cabang Daun Salam Simetris (Tangkai Melengkung + 13 Pasang Daun Runcing #734808) -->
+              <!-- Sepasang Cabang Daun Salam Simetris -->
               <g id="laurel-wreath-layer"></g>
 
-              <!-- Bintang 5 Sudut (#734808) di Bagian Bawah Tengah di Antara Pangkal Daun Salam -->
+              <!-- Bintang 5 Sudut (#734808) di Bagian Bawah Tengah -->
               <polygon
                 points="512,579.8 513.6,583.9 518.0,584.1 514.5,586.7 515.7,590.9 512,588.5 508.3,590.9 509.5,586.7 506.0,584.1 510.4,583.9"
                 fill="#734808"
               />
 
-              <!-- Tulisan Geometris Tebal "JAC" Berwarna Cokelat-Perunggu Tua (#734808) Khas JAC Motors -->
+              <!-- Tulisan Geometris Tebal "JAC" Berwarna Cokelat-Perunggu Tua (#734808) -->
               <g transform="translate(483, 546.2) scale(0.67)" fill="#734808">
                 <path d="M 14.5 0 L 24.5 0 L 24.5 14.2 C 24.5 19.6 20.4 22 12.8 22 L 3 22 C 1.1 22 0 21 0 19.2 L 0 14.2 L 11.2 14.2 C 13.4 14.2 14.5 13.3 14.5 11.4 Z" />
                 <path
@@ -1008,7 +1023,7 @@
             class="absolute left-0 right-0 flex items-center justify-center"
             style="top: 50px; gap: 34px;"
           >
-            <!-- Logo Kiri: Vektor Presisi "JAC MOTORS" ((HORI) JAC Motors White.png) -->
+            <!-- Logo Kiri: Vektor Presisi "JAC MOTORS" -->
             <svg
               width="196"
               height="24"
@@ -1016,23 +1031,19 @@
               xmlns="http://www.w3.org/2000/svg"
               aria-label="JAC MOTORS"
             >
-              <!-- J dengan ujung kiri datar melengkung -->
               <path
                 d="M 14.5 1 L 24.5 1 L 24.5 15.2 C 24.5 20.6 20.4 23 12.8 23 L 3 23 C 1.1 23 0 22 0 20.2 L 0 15.2 L 11.2 15.2 C 13.4 15.2 14.5 14.3 14.5 12.4 Z"
                 fill="#ffffff"
               />
-              <!-- A trapesium puncak datar dengan lubang segitiga -->
               <path
                 fill-rule="evenodd"
                 d="M 37.5 1 L 47.5 1 L 59.5 23 L 48.5 23 L 46.3 18.8 L 38.7 18.8 L 36.5 23 L 25.5 23 Z M 42.5 7.2 L 39.8 13.6 L 45.2 13.6 Z"
                 fill="#ffffff"
               />
-              <!-- C oval lebar dengan potongan horizontal -->
               <path
                 d="M 73.5 1 L 86 1 L 86 7.8 L 74.2 7.8 C 70.6 7.8 68.8 9.4 68.8 12 C 68.8 14.6 70.6 16.2 74.2 16.2 L 86 16.2 L 86 23 L 73.5 23 C 63.8 23 59 18.4 59 12 C 59 5.6 63.8 1 73.5 1 Z"
                 fill="#ffffff"
               />
-              <!-- MOTORS sejajar cap-height -->
               <text
                 x="94"
                 y="22.5"
@@ -1046,7 +1057,7 @@
               </text>
             </svg>
 
-            <!-- Logo Kanan: Vektor Presisi "INDOMOBIL JAC" ((HORI) Logo indomobil JAC Outline_2.png) -->
+            <!-- Logo Kanan: Vektor Presisi "INDOMOBIL JAC" -->
             <svg
               width="216"
               height="30"
@@ -1054,24 +1065,20 @@
               xmlns="http://www.w3.org/2000/svg"
               aria-label="INDOMOBIL JAC"
             >
-              <!-- Latar Kapsul Heksagonal Putih -->
               <path
                 d="M 10.5 0.6 L 205.5 0.6 C 207.5 0.6 209.2 1.7 210.1 3.5 L 215.2 13.4 C 215.8 14.5 215.8 15.5 215.2 16.6 L 210.1 26.5 C 209.2 28.3 207.5 29.4 205.5 29.4 L 10.5 29.4 C 8.5 29.4 6.8 28.3 5.9 26.5 L 0.8 16.6 C 0.2 15.5 0.2 14.5 0.8 13.4 L 5.9 3.5 C 6.8 1.7 8.5 0.6 10.5 0.6 Z"
                 fill="#ffffff"
               />
-              <!-- Bagian Kanan Merah Solid #cc0000 dengan Pemisah Chevron Lancip -->
               <path
                 d="M 134.5 0.6 L 205.5 0.6 C 207.5 0.6 209.2 1.7 210.1 3.5 L 215.2 13.4 C 215.8 14.5 215.8 15.5 215.2 16.6 L 210.1 26.5 C 209.2 28.3 207.5 29.4 205.5 29.4 L 133 29.4 L 141.5 16.2 C 142.1 15.3 142.1 14.7 141.5 13.8 Z"
                 fill="#cc0000"
               />
-              <!-- Garis Bingkai Abu-Abu #939598 -->
               <path
                 d="M 10.5 0.6 L 205.5 0.6 C 207.5 0.6 209.2 1.7 210.1 3.5 L 215.2 13.4 C 215.8 14.5 215.8 15.5 215.2 16.6 L 210.1 26.5 C 209.2 28.3 207.5 29.4 205.5 29.4 L 10.5 29.4 C 8.5 29.4 6.8 28.3 5.9 26.5 L 0.8 16.6 C 0.2 15.5 0.2 14.5 0.8 13.4 L 5.9 3.5 C 6.8 1.7 8.5 0.6 10.5 0.6 Z"
                 fill="none"
                 stroke="#939598"
                 stroke-width="0.95"
               />
-              <!-- Teks Biru #00549f "IND" -->
               <text
                 x="14"
                 y="21.8"
@@ -1083,7 +1090,6 @@
               >
                 IND
               </text>
-              <!-- Huruf O Pertama Berupa 3 Lingkaran Target Konsentris Merah #cc0000 -->
               <g transform="translate(60.5, 15)">
                 <circle r="8.2" fill="#cc0000" />
                 <circle r="6.4" fill="#ffffff" />
@@ -1092,7 +1098,6 @@
                 <circle r="2.0" fill="#cc0000" />
                 <circle r="0.9" fill="#ffffff" />
               </g>
-              <!-- Teks Biru #00549f "MOBIL" -->
               <text
                 x="72"
                 y="21.8"
@@ -1104,7 +1109,6 @@
               >
                 MOBIL
               </text>
-              <!-- Teks Geometris Putih Tebal "JAC" di Bagian Merah -->
               <g transform="translate(148, 7.6) scale(0.67)" fill="#ffffff">
                 <path d="M 14.5 0 L 24.5 0 L 24.5 14.2 C 24.5 19.6 20.4 22 12.8 22 L 3 22 C 1.1 22 0 21 0 19.2 L 0 14.2 L 11.2 14.2 C 13.4 14.2 14.5 13.3 14.5 11.4 Z" />
                 <path
@@ -1116,12 +1120,11 @@
             </svg>
           </div>
 
-          <!-- LAYER 3: BADGE KANAN ATAS — PERISAI EMAS "GOLD TECHINICIAN" (top: 14px, right: 34px, 118px x 124px) -->
+          <!-- LAYER 3: BADGE KANAN ATAS — PERISAI EMAS "GOLD TECHINICIAN" -->
           <div
             id="cert-top-badge"
             style="position: absolute; top: 14px; right: 34px; width: 118px; height: 124px;"
           >
-            <!-- Badge Vektor Perisai Emas Presisi -->
             <svg
               id="gold-shield-svg"
               viewBox="0 0 118 124"
@@ -1132,14 +1135,12 @@
               xmlns="http://www.w3.org/2000/svg"
             >
               <defs>
-                <!-- Gradien Bingkai Luar Miring: Kuning Emas Terang (#f4df4e) Kiri Atas ke Emas Amber Tua (#bd760b) Kanan Bawah -->
                 <linearGradient id="goldShieldFrameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stop-color="#f4df4e" />
                   <stop offset="48%" stop-color="#df9e1a" />
                   <stop offset="100%" stop-color="#bd760b" />
                 </linearGradient>
 
-                <!-- Gradien Bidang Dalam Perisai: Amber Hangat (#b86e08) Atas ke Kuning Emas Cerah (#efd03b) Bawah -->
                 <linearGradient id="goldShieldInnerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stop-color="#b86e08" />
                   <stop offset="52%" stop-color="#d69116" />
@@ -1147,19 +1148,16 @@
                 </linearGradient>
               </defs>
 
-              <!-- Bentuk Perisai Segi Lima Bagian Atas Datar (Sisi lurus vertikal hingga ~61% tinggi = 75.6px, meruncing ke (59, 124)) -->
               <polygon
                 points="0,0 118,0 118,75.6 59,124 0,75.6"
                 fill="url(#goldShieldFrameGrad)"
               />
 
-              <!-- Bidang Dalam Perisai (Inset ~7.5% = 9px) -->
               <polygon
                 points="9,9 109,9 109,71.5 59,112.5 9,71.5"
                 fill="url(#goldShieldInnerGrad)"
               />
 
-              <!-- Garis Bevel Tipis Pemisah di Tepi Dalam Bingkai -->
               <polygon
                 points="9,9 109,9 109,71.5 59,112.5 9,71.5"
                 fill="none"
@@ -1175,7 +1173,6 @@
                 stroke-opacity="0.45"
               />
 
-              <!-- Teks "GOLD" (Montserrat ExtraBold 800, Putih Murni) -->
               <text
                 id="cert-badge-top"
                 x="59"
@@ -1190,7 +1187,6 @@
                 GOLD
               </text>
 
-              <!-- Teks "TECHINICIAN" (Montserrat Light 300, Putih Murni) -->
               <text
                 id="cert-badge-sub"
                 x="59"
@@ -1206,7 +1202,6 @@
               </text>
             </svg>
 
-            <!-- Gambar Badge Kustom (Jika Diunggah) -->
             <img
               id="custom-badge-img"
               alt="Custom Badge"
@@ -1217,6 +1212,7 @@
           <!-- LAYER 4: TIPOGRAFI UTAMA SERTIFIKAT -->
           <!-- CERTIFICATE (top: 132px) -->
           <div
+            id="cert-title-container"
             class="absolute left-0 right-0 text-center"
             style="top: 132px;"
           >
@@ -1233,6 +1229,7 @@
 
           <!-- Nama Peserta Great Vibes (94px) di Atas Garis Emas 670px -->
           <div
+            id="cert-recipient-wrapper"
             class="absolute left-0 right-0 flex justify-center items-end"
             style="top: 244px; height: 112px; z-index: 10;"
           >
@@ -1267,12 +1264,11 @@
           </div>
 
           <!-- LAYER 5: AREA TANDA TANGAN 2 PENYELENGGARA (BAWAH KIRI & BAWAH KANAN) -->
-          <!-- Penyelenggara 1 (Kiri, pusat di x=267px -> lebar 220px dimulai di left: 157px, garis emas di y=668px) -->
+          <!-- Penyelenggara 1 (Kiri) -->
           <div
             class="absolute flex flex-col items-center"
             style="left: 157px; top: 590px; width: 220px;"
           >
-            <!-- Area Tanda Tangan (Tinggi 78px) -->
             <div class="w-full h-[78px] flex items-end justify-center overflow-visible">
               <img
                 id="cert-sig-img-1"
@@ -1281,16 +1277,13 @@
                 style="transform-origin: bottom center;"
               />
             </div>
-            <!-- Garis Horizontal Emas (#e2ba64, lebar 155px, tinggi 2.5px) -->
             <div style="width: 155px; height: 2.5px; background-color: #e2ba64;"></div>
-            <!-- Nama Penyelenggara 1 -->
             <div
               id="cert-org1-name"
               style="font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 15px; color: #111827; margin-top: 7px; text-align: center;"
             >
               Edo Dwi Putro
             </div>
-            <!-- Jabatan 1 -->
             <div
               id="cert-org1-role"
               style="font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: 13.5px; color: #6b7280; margin-top: 1px; text-align: center;"
@@ -1299,12 +1292,11 @@
             </div>
           </div>
 
-          <!-- Penyelenggara 2 (Kanan, pusat di x=757px -> lebar 220px dimulai di right: 157px, garis emas di y=668px) -->
+          <!-- Penyelenggara 2 (Kanan) -->
           <div
             class="absolute flex flex-col items-center"
             style="right: 157px; top: 590px; width: 220px;"
           >
-            <!-- Area Tanda Tangan (Tinggi 78px) -->
             <div class="w-full h-[78px] flex items-end justify-center overflow-visible">
               <img
                 id="cert-sig-img-2"
@@ -1313,16 +1305,13 @@
                 style="transform-origin: bottom center;"
               />
             </div>
-            <!-- Garis Horizontal Emas (#e2ba64, lebar 155px, tinggi 2.5px) -->
             <div style="width: 155px; height: 2.5px; background-color: #e2ba64;"></div>
-            <!-- Nama Penyelenggara 2 -->
             <div
               id="cert-org2-name"
               style="font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 15px; color: #111827; margin-top: 7px; text-align: center;"
             >
               Reggie Kurnia
             </div>
-            <!-- Jabatan 2 -->
             <div
               id="cert-org2-role"
               style="font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: 13.5px; color: #6b7280; margin-top: 1px; text-align: center;"
@@ -1338,10 +1327,10 @@
   <script>
     /**
      * ============================================================================
-     * KONFIGURASI DEFAULT & STATE APLIKASI
+     * KONFIGURASI DEFAULT & STATE GLOBAL APLIKASI
      * ============================================================================
      */
-    const STORAGE_KEY = 'jac_cert_gold_shield_v2';
+    const STORAGE_KEY = 'jac_motors_certificate_state_v2';
 
     const DEFAULT_DATA = {
       recipient: 'Ahmad Taufik',
@@ -1353,22 +1342,11 @@
       program: 'Blue Technician (Cross Competence System Technician)',
       badgeTop: 'GOLD',
       badgeSub: 'TECHINICIAN',
-      customBadge: '',
-      customMedal: '',
-      customBg: '',
-      customBgName: '',
-      customBgDim: '',
       bgFit: 'fill',
-      showTopLogos: true,
-      showTopBadge: true,
       org1Name: 'Edo Dwi Putro',
       org1Role: 'Penyelenggara',
       org2Name: 'Reggie Kurnia',
       org2Role: 'Penyelenggara',
-      sigScale1: 100,
-      sigScale2: 100,
-      sigData1: '',
-      sigData2: '',
     };
 
     const BULAN_ID = [
@@ -1386,11 +1364,11 @@
       'Desember',
     ];
 
-    let customBadgeDataUrl = '';
-    let customMedalDataUrl = '';
     let customBgDataUrl = '';
     let customBgFileName = '';
     let customBgDimText = '';
+    let customBadgeDataUrl = '';
+    let customMedalDataUrl = '';
     const sigPads = {};
 
     /**
@@ -1405,153 +1383,52 @@
       const styles = {
         success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100',
         warning: 'bg-amber-950/95 border-amber-500/60 text-amber-100',
-        info: 'bg-slate-900/95 border-sky-500/60 text-slate-100',
-      };
-
-      const dotColors = {
-        success: 'bg-emerald-400',
-        warning: 'bg-amber-400',
-        info: 'bg-sky-400',
+        info: 'bg-slate-900/95 border-sky-500/50 text-slate-100',
       };
 
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold backdrop-blur-md transition-all duration-300 opacity-0 translate-y-2 ${styles[type] || styles.info}`;
-      toast.innerHTML = `
-        <span class="w-2 h-2 rounded-full shrink-0 ${dotColors[type] || dotColors.info}"></span>
-        <span>${message}</span>
-      `;
-
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${
+        styles[type] || styles.info
+      }`;
+      toast.textContent = message;
       container.appendChild(toast);
 
-      requestAnimationFrame(() => {
-        toast.classList.remove('opacity-0', 'translate-y-2');
-      });
-
       setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
         setTimeout(() => {
           if (toast.parentNode) toast.parentNode.removeChild(toast);
         }, 300);
       }, 3200);
     }
 
-    function applyBgFit(fitMode) {
-      const imgEl = document.getElementById('custom-bg-img');
-      if (!imgEl) return;
-      imgEl.classList.remove('object-fill', 'object-cover', 'object-contain');
-      if (fitMode === 'cover') {
-        imgEl.classList.add('object-cover');
-      } else if (fitMode === 'contain') {
-        imgEl.classList.add('object-contain');
-      } else {
-        imgEl.classList.add('object-fill');
-      }
-    }
-
-    function applyLayerVisibility() {
-      const logosEl = document.getElementById('cert-top-logos');
-      const badgeEl = document.getElementById('cert-top-badge');
-      const showLogos = document.getElementById('toggle-top-logos').checked;
-      const showBadge = document.getElementById('toggle-top-badge').checked;
-
-      if (logosEl) logosEl.classList.toggle('hidden', !showLogos);
-      if (badgeEl) badgeEl.classList.toggle('hidden', !showBadge);
-    }
-
-    function setCustomBg(dataUrl, fileName = '', dimText = '') {
-      const svgEl = document.getElementById('default-bg-svg');
-      const imgEl = document.getElementById('custom-bg-img');
-      const resetBtn = document.getElementById('btn-reset-bg');
-      const thumbImg = document.getElementById('bg-preview-thumb');
-      const defaultThumb = document.getElementById('bg-default-thumb');
-      const statusText = document.getElementById('bg-status-text');
-      const dimBadge = document.getElementById('bg-dim-badge');
-
-      customBgDataUrl = dataUrl || '';
-      customBgFileName = fileName || '';
-      customBgDimText = dimText || '';
-
-      if (customBgDataUrl) {
-        svgEl.classList.add('hidden');
-        imgEl.src = customBgDataUrl;
-        applyBgFit(document.getElementById('select-bg-fit').value);
-        imgEl.classList.remove('hidden');
-        resetBtn.classList.remove('hidden');
-
-        thumbImg.src = customBgDataUrl;
-        thumbImg.classList.remove('hidden');
-        defaultThumb.classList.add('hidden');
-        statusText.textContent = customBgFileName || 'Background Kustom Aktif';
-        dimBadge.textContent = customBgDimText || 'Custom';
-      } else {
-        svgEl.classList.remove('hidden');
-        imgEl.src = '';
-        imgEl.classList.add('hidden');
-        resetBtn.classList.add('hidden');
-
-        thumbImg.src = '';
-        thumbImg.classList.add('hidden');
-        defaultThumb.classList.remove('hidden');
-        statusText.textContent = 'Ganti Background (Upload Gambar)';
-        dimBadge.textContent = '1024×740 px';
-      }
-    }
-
-    function resetCustomBg() {
-      setCustomBg('', '', '');
-      saveToStorage();
-      showToast('Background dikembalikan ke template standar JAC.', 'info');
-    }
-
-    function handleBgFileUpload(file) {
-      if (!file) return;
-      if (!file.type.startsWith('image/')) {
-        showToast('Format file tidak didukung. Pilih gambar JPG, PNG, atau WEBP.', 'warning');
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const rawUrl = ev.target.result;
-        const probeImg = new Image();
-        probeImg.onload = () => {
-          const dimLabel = `${probeImg.naturalWidth}×${probeImg.naturalHeight} px`;
-          setCustomBg(rawUrl, file.name, dimLabel);
-          saveToStorage();
-          showToast(`Background "${file.name}" berhasil diterapkan!`, 'success');
-        };
-        probeImg.onerror = () => {
-          showToast('Gagal memuat gambar background. Coba file lain.', 'warning');
-        };
-        probeImg.src = rawUrl;
-      };
-      reader.readAsDataURL(file);
-    }
-
     /**
      * ============================================================================
-     * RENDER ORNAMEN VEKTOR (GUILLOCHE WAVES & 24-TOOTH FLUTED GOLD MEDAL)
+     * RENDER ORNAMEN VEKTOR SERTIFIKAT (GUILLOCHE, MEDALI BERGERIGI & DAUN SALAM)
      * ============================================================================
      */
     function renderCertificateVectors() {
-      // 1. Lapisan Pola Garis Gelombang Halus (Guilloche Waves sesuai Certificate Training Template_2.jpg)
       const guillocheGroup = document.getElementById('guilloche-layer');
       if (guillocheGroup) {
         let paths = '';
         for (let i = 0; i < 16; i++) {
           const offset = i * 4.5;
           const shiftX = i * 7.2;
-          // Gelombang atas: berpilin menyempit di kiri atas (x~95, y~78), turun ke lembah kiri-tengah, naik melengkung ke kanan atas
-          paths += `<path d="M -25 ${26 + offset} C ${145 + shiftX * 0.55} ${135 - offset * 0.55}, ${225 + shiftX * 0.45} ${225 - offset * 0.35}, ${485 + shiftX * 0.3} ${95 + offset * 0.45} S ${860 - shiftX * 0.25} ${35 + offset * 0.75}, 1050 ${105 + offset * 0.65}" />`;
-          // Kipas gelombang sudut kiri bawah melengkung cembung ke atas lalu masuk ke pita kiri
-          paths += `<path d="M -25 ${326 + offset * 1.45} C ${105 + shiftX * 0.35} ${342 + offset * 1.25}, ${205 + shiftX * 0.4} ${415 + offset * 0.9}, ${315 - shiftX * 0.35} 524" />`;
-          // Kipas gelombang sudut kanan bawah melengkung cekung dari kanan tengah masuk ke pita kanan
-          paths += `<path d="M 1050 ${296 + offset * 1.5} C ${925 - shiftX * 0.35} ${365 + offset * 1.15}, ${825 - shiftX * 0.35} ${435 + offset * 0.8}, ${720 + shiftX * 0.35} 524" />`;
+          paths += `<path d="M -25 ${26 + offset} C ${145 + shiftX * 0.55} ${135 - offset * 0.55}, ${
+            225 + shiftX * 0.45
+          } ${225 - offset * 0.35}, ${485 + shiftX * 0.3} ${95 + offset * 0.45} S ${860 - shiftX * 0.25} ${
+            35 + offset * 0.75
+          }, 1050 ${105 + offset * 0.65}" />`;
+          paths += `<path d="M -25 ${326 + offset * 1.45} C ${105 + shiftX * 0.35} ${
+            342 + offset * 1.25
+          }, ${205 + shiftX * 0.4} ${415 + offset * 0.9}, ${315 - shiftX * 0.35} 524" />`;
+          paths += `<path d="M 1050 ${296 + offset * 1.5} C ${925 - shiftX * 0.35} ${
+            365 + offset * 1.15
+          }, ${825 - shiftX * 0.35} ${435 + offset * 0.8}, ${720 + shiftX * 0.35} 524" />`;
         }
         guillocheGroup.innerHTML = paths;
       }
 
-      // 2. Medali Emas Bergerigi Halus 24 Lengkungan Sinus (Smooth Scalloped Gold Seal) di (512, 554)
       const rimPath = document.getElementById('fluted-medal-rim');
       if (rimPath) {
         const cx = 512;
@@ -1572,71 +1449,466 @@
         rimPath.setAttribute('d', d);
       }
 
-      // 3. Sepasang Cabang Daun Salam Simetris (Tangkai Melengkung + 13 Pasang Daun Runcing #734808)
       const wreathLayer = document.getElementById('laurel-wreath-layer');
       if (wreathLayer) {
         const cx = 512;
         const cy = 554;
         const stemR = 32.5;
-        const startDeg = 116; // Pangkal bawah dekat bintang
-        const endDeg = 246;   // Puncak terbuka di bagian atas
         const leafCount = 13;
+        const startDeg = 106;
+        const endDeg = 236;
+        let svgContent = '';
 
-        // Tangkai melengkung kiri & kanan
-        const toXY = (deg, radOffset = 0) => {
-          const rad = (deg * Math.PI) / 180;
-          const r = stemR + radOffset;
-          return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
-        };
+        [-1, 1].forEach((side) => {
+          const aStart = (startDeg * Math.PI) / 180;
+          const aEnd = (endDeg * Math.PI) / 180;
+          const sx1 = cx + side * stemR * Math.cos(aStart);
+          const sy1 = cy + stemR * Math.sin(aStart);
+          const sx2 = cx + side * stemR * Math.cos(aEnd);
+          const sy2 = cy + stemR * Math.sin(aEnd);
+          const sweep = side === 1 ? 1 : 0;
+          svgContent += `<path d="M ${sx1.toFixed(2)} ${sy1.toFixed(2)} A ${stemR} ${stemR} 0 0 ${sweep} ${sx2.toFixed(
+            2
+          )} ${sy2.toFixed(2)}" fill="none" stroke="#734808" stroke-width="1.15" stroke-linecap="round" />`;
 
-        const [lx0, ly0] = toXY(startDeg);
-        const [lx1, ly1] = toXY(endDeg);
-        const [rx0, ry0] = [cx - (lx0 - cx), ly0];
-        const [rx1, ry1] = [cx - (lx1 - cx), ly1];
+          for (let i = 0; i < leafCount; i++) {
+            const t = i / (leafCount - 1);
+            const deg = startDeg + t * (endDeg - startDeg);
+            const rad = (deg * Math.PI) / 180;
+            const px = cx + side * stemR * Math.cos(rad);
+            const py = cy + stemR * Math.sin(rad);
+            const tangentDeg = side === 1 ? deg + 90 : 90 - deg;
+            const scale = 0.82 + 0.22 * Math.sin(t * Math.PI);
 
-        let html = `
-          <path d="M ${lx0.toFixed(2)} ${ly0.toFixed(2)} A ${stemR} ${stemR} 0 0 1 ${lx1.toFixed(2)} ${ly1.toFixed(2)}"
-                fill="none" stroke="#734808" stroke-width="1.25" stroke-linecap="round" />
-          <path d="M ${rx0.toFixed(2)} ${ry0.toFixed(2)} A ${stemR} ${stemR} 0 0 0 ${rx1.toFixed(2)} ${ry1.toFixed(2)}"
-                fill="none" stroke="#734808" stroke-width="1.25" stroke-linecap="round" />
-        `;
+            svgContent += `<g transform="translate(${px.toFixed(2)}, ${py.toFixed(2)}) rotate(${(
+              tangentDeg -
+              side * 34
+            ).toFixed(1)}) scale(${scale.toFixed(2)})">
+              <path d="M 0 0 C -1.8 -3.2, -1.6 -7.5, 0 -10.5 C 1.6 -7.5, 1.8 -3.2, 0 0 Z" fill="#734808" />
+            </g>`;
 
-        // 13 pasang daun runcing mengarah ke atas sepanjang tangkai kiri & kanan
-        for (let i = 0; i < leafCount; i++) {
-          const t = i / (leafCount - 1);
-          const deg = startDeg + 4 + t * (endDeg - startDeg - 6);
-          const rad = (deg * Math.PI) / 180;
+            if (i < leafCount - 1) {
+              svgContent += `<g transform="translate(${px.toFixed(2)}, ${py.toFixed(2)}) rotate(${(
+                tangentDeg +
+                side * 30
+              ).toFixed(1)}) scale(${(scale * 0.92).toFixed(2)})">
+                <path d="M 0 0 C -1.7 -3.0, -1.5 -7.0, 0 -9.8 C 1.5 -7.0, 1.7 -3.0, 0 0 Z" fill="#734808" />
+              </g>`;
+            }
+          }
+        });
 
-          const tangentDeg = deg + 90;
-          const sizeScale = 0.82 + Math.sin(t * Math.PI) * 0.28;
-          const len = 8.4 * sizeScale;
-          const wid = 2.7 * sizeScale;
-
-          const bx = cx + stemR * Math.cos(rad);
-          const by = cy + stemR * Math.sin(rad);
-
-          const outAngle = tangentDeg - 26;
-          const inAngle = tangentDeg + 28;
-
-          const leafShape = `M 0 0 C ${(wid).toFixed(2)} ${(-len * 0.35).toFixed(2)}, ${(wid * 0.85).toFixed(2)} ${(-len * 0.78).toFixed(2)}, 0 ${(-len).toFixed(2)} C ${(-wid * 0.85).toFixed(2)} ${(-len * 0.78).toFixed(2)}, ${(-wid).toFixed(2)} ${(-len * 0.35).toFixed(2)}, 0 0 Z`;
-
-          // Sisi Kiri
-          html += `<g transform="translate(${bx.toFixed(2)}, ${by.toFixed(2)}) rotate(${(outAngle + 90).toFixed(1)})" fill="#734808"><path d="${leafShape}" /></g>`;
-          html += `<g transform="translate(${bx.toFixed(2)}, ${by.toFixed(2)}) rotate(${(inAngle + 90).toFixed(1)})" fill="#734808"><path d="${leafShape}" /></g>`;
-
-          // Sisi Kanan (Simetris Cermin)
-          const rbx = cx - (bx - cx);
-          html += `<g transform="translate(${rbx.toFixed(2)}, ${by.toFixed(2)}) rotate(${(-(outAngle + 90)).toFixed(1)})" fill="#734808"><path d="${leafShape}" /></g>`;
-          html += `<g transform="translate(${rbx.toFixed(2)}, ${by.toFixed(2)}) rotate(${(-(inAngle + 90)).toFixed(1)})" fill="#734808"><path d="${leafShape}" /></g>`;
-        }
-
-        wreathLayer.innerHTML = html;
+        wreathLayer.innerHTML = svgContent;
       }
     }
 
     /**
      * ============================================================================
-     * AUTO-SCALING PRATINJAU RESPONSIF (1024px x 740px)
+     * SINKRONISASI TEKS NAMA PESERTA (AUTO-FIT) & LOKASI/TANGGAL
+     * ============================================================================
+     */
+    function syncRecipientText() {
+      const input = document.getElementById('input-recipient');
+      const output = document.getElementById('cert-recipient');
+      const badge = document.getElementById('font-size-badge');
+      const name = input.value.trim() || DEFAULT_DATA.recipient;
+      output.textContent = name;
+
+      let fontSize = 94;
+      output.style.fontSize = `${fontSize}px`;
+
+      const maxWidth = 650;
+      while (output.scrollWidth > maxWidth && fontSize > 44) {
+        fontSize -= 2;
+        output.style.fontSize = `${fontSize}px`;
+      }
+
+      if (badge) badge.textContent = `${fontSize}px`;
+    }
+
+    function syncLocationAndDate() {
+      const loc = document.getElementById('input-location').value.trim() || DEFAULT_DATA.location;
+      const dt = document.getElementById('input-date-text').value.trim() || DEFAULT_DATA.dateText;
+      document.getElementById('cert-location-date').textContent = `Yang dilaksanakan di ${loc} pada ${dt}`;
+    }
+
+    /**
+     * ============================================================================
+     * PENGATURAN BACKGROUND, BADGE & MEDALI KUSTOM
+     * ============================================================================
+     */
+    function applyBgFit(fitMode) {
+      const bgImg = document.getElementById('custom-bg-img');
+      if (!bgImg) return;
+      bgImg.classList.remove('object-fill', 'object-cover', 'object-contain');
+      if (fitMode === 'cover') bgImg.classList.add('object-cover');
+      else if (fitMode === 'contain') bgImg.classList.add('object-contain');
+      else bgImg.classList.add('object-fill');
+    }
+
+    function applyLayerVisibility() {
+      const showLogos = document.getElementById('toggle-top-logos').checked;
+      const showBadge = document.getElementById('toggle-top-badge').checked;
+      document.getElementById('cert-top-logos').style.display = showLogos ? 'flex' : 'none';
+      document.getElementById('cert-top-badge').style.display = showBadge ? 'block' : 'none';
+    }
+
+    function setCustomBg(dataUrl, fileName = '', dimText = '') {
+      customBgDataUrl = dataUrl || '';
+      customBgFileName = fileName || '';
+      customBgDimText = dimText || '';
+
+      const bgImg = document.getElementById('custom-bg-img');
+      const defaultSvg = document.getElementById('default-bg-svg');
+      const thumbImg = document.getElementById('bg-preview-thumb');
+      const defaultThumb = document.getElementById('bg-default-thumb');
+      const statusText = document.getElementById('bg-status-text');
+      const dimBadge = document.getElementById('bg-dim-badge');
+      const resetBtn = document.getElementById('btn-reset-bg');
+
+      if (customBgDataUrl) {
+        bgImg.src = customBgDataUrl;
+        bgImg.classList.remove('hidden');
+        defaultSvg.classList.add('hidden');
+        applyBgFit(document.getElementById('select-bg-fit').value);
+
+        thumbImg.src = customBgDataUrl;
+        thumbImg.classList.remove('hidden');
+        defaultThumb.classList.add('hidden');
+
+        statusText.textContent = customBgFileName || 'Background Kustom Aktif';
+        dimBadge.textContent = customBgDimText || 'Custom';
+        resetBtn.classList.remove('hidden');
+      } else {
+        bgImg.src = '';
+        bgImg.classList.add('hidden');
+        defaultSvg.classList.remove('hidden');
+
+        thumbImg.src = '';
+        thumbImg.classList.add('hidden');
+        defaultThumb.classList.remove('hidden');
+
+        statusText.textContent = 'Ganti Background (Upload Gambar)';
+        dimBadge.textContent = '1024×740 px';
+        resetBtn.classList.add('hidden');
+      }
+    }
+
+    function resetCustomBg() {
+      setCustomBg('', '', '');
+      saveToStorage();
+      showToast('Background dikembalikan ke template default.', 'info');
+    }
+
+    function handleBgFileUpload(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast('Format file tidak didukung. Pilih gambar JPG, PNG, atau WEBP.', 'warning');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        const probe = new Image();
+        probe.onload = () => {
+          const dim = `${probe.naturalWidth}×${probe.naturalHeight} px`;
+          setCustomBg(dataUrl, file.name, dim);
+          saveToStorage();
+          showToast('Background sertifikat berhasil diperbarui!', 'success');
+        };
+        probe.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setCustomBadge(dataUrl) {
+      customBadgeDataUrl = dataUrl || '';
+      const customImg = document.getElementById('custom-badge-img');
+      const defaultSvg = document.getElementById('gold-shield-svg');
+      const resetBtn = document.getElementById('btn-reset-badge');
+
+      if (customBadgeDataUrl) {
+        customImg.src = customBadgeDataUrl;
+        customImg.classList.remove('hidden');
+        defaultSvg.classList.add('hidden');
+        resetBtn.classList.remove('hidden');
+      } else {
+        customImg.src = '';
+        customImg.classList.add('hidden');
+        defaultSvg.classList.remove('hidden');
+        resetBtn.classList.add('hidden');
+      }
+    }
+
+    function resetCustomBadge() {
+      setCustomBadge('');
+      saveToStorage();
+      showToast('Badge kanan atas dikembalikan ke default.', 'info');
+    }
+
+    function setCustomMedal(dataUrl) {
+      customMedalDataUrl = dataUrl || '';
+      const customImg = document.getElementById('custom-medal-img');
+      const defaultGroup = document.getElementById('default-jac-medal-group');
+      const resetBtn = document.getElementById('btn-reset-medal');
+
+      if (customMedalDataUrl) {
+        customImg.src = customMedalDataUrl;
+        customImg.classList.remove('hidden');
+        defaultGroup.classList.add('hidden');
+        resetBtn.classList.remove('hidden');
+      } else {
+        customImg.src = '';
+        customImg.classList.add('hidden');
+        defaultGroup.classList.remove('hidden');
+        resetBtn.classList.add('hidden');
+      }
+    }
+
+    function resetCustomMedal() {
+      setCustomMedal('');
+      saveToStorage();
+      showToast('Medali pita JAC dikembalikan ke default.', 'info');
+    }
+
+    /**
+     * ============================================================================
+     * PENGONTROL TANDA TANGAN DIGITAL 2 PENYELENGGARA (GAMBAR & UPLOAD)
+     * ============================================================================
+     */
+    function removeWhiteBackground(imgElement) {
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = imgElement.naturalWidth || imgElement.width;
+      offCanvas.height = imgElement.naturalHeight || imgElement.height;
+      const offCtx = offCanvas.getContext('2d');
+      offCtx.drawImage(imgElement, 0, 0);
+
+      const imgData = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        if (r > 232 && g > 232 && b > 232) {
+          data[i + 3] = 0;
+        } else if (r > 205 && g > 205 && b > 205) {
+          const avg = (r + g + b) / 3;
+          data[i + 3] = Math.round(((232 - avg) / 27) * data[i + 3]);
+        }
+      }
+      offCtx.putImageData(imgData, 0, 0);
+      return offCanvas.toDataURL('image/png');
+    }
+
+    function createSignatureController(idx) {
+      const canvas = document.getElementById(`pad-canvas-${idx}`);
+      const ctx = canvas.getContext('2d');
+      const hint = document.getElementById(`pad-hint-${idx}`);
+      const certImg = document.getElementById(`cert-sig-img-${idx}`);
+      const scaleSlider = document.getElementById(`scale-sig-${idx}`);
+      const scaleLabel = document.getElementById(`scale-label-${idx}`);
+      const fileInput = document.getElementById(`file-sig-${idx}`);
+      const autoTransCheckbox = document.getElementById(`autotrans-${idx}`);
+
+      let inkColor = '#111827';
+      let isDrawing = false;
+      let strokes = [];
+      let currentStroke = [];
+      let currentDataUrl = '';
+
+      function getCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY,
+        };
+      }
+
+      function redrawStrokes() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        strokes.forEach((stroke) => {
+          if (stroke.points.length === 0) return;
+          ctx.beginPath();
+          ctx.strokeStyle = stroke.color;
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+          for (let i = 1; i < stroke.points.length; i++) {
+            ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+          }
+          ctx.stroke();
+        });
+
+        if (strokes.length > 0) {
+          hint.classList.add('hidden');
+          currentDataUrl = canvas.toDataURL('image/png');
+          certImg.src = currentDataUrl;
+          certImg.classList.remove('hidden');
+        } else {
+          hint.classList.remove('hidden');
+          currentDataUrl = '';
+          certImg.src = '';
+          certImg.classList.add('hidden');
+        }
+      }
+
+      function startDraw(e) {
+        e.preventDefault();
+        isDrawing = true;
+        const pt = getCoords(e);
+        currentStroke = [pt];
+        strokes.push({ color: inkColor, points: currentStroke });
+        redrawStrokes();
+      }
+
+      function moveDraw(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pt = getCoords(e);
+        currentStroke.push(pt);
+        redrawStrokes();
+      }
+
+      function endDraw() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        saveToStorage();
+      }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('touchend', endDraw);
+
+      scaleSlider.addEventListener('input', () => {
+        controller.updateScale();
+        saveToStorage();
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('Format file tidak didukung. Pilih gambar PNG atau JPG.', 'warning');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const finalUrl = autoTransCheckbox.checked ? removeWhiteBackground(img) : ev.target.result;
+            controller.loadDataURL(finalUrl);
+            saveToStorage();
+            showToast(`Tanda tangan Penyelenggara ${idx} berhasil diunggah!`, 'success');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        fileInput.value = '';
+      });
+
+      const controller = {
+        setColor(color) {
+          inkColor = color;
+        },
+        undo() {
+          if (strokes.length === 0) return;
+          strokes.pop();
+          redrawStrokes();
+          saveToStorage();
+        },
+        clear(shouldSave = true) {
+          strokes = [];
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          hint.classList.remove('hidden');
+          currentDataUrl = '';
+          certImg.src = '';
+          certImg.classList.add('hidden');
+          if (shouldSave) saveToStorage();
+        },
+        updateScale() {
+          const val = parseInt(scaleSlider.value, 10) || 100;
+          scaleLabel.textContent = `${val}%`;
+          certImg.style.transform = `scale(${val / 100})`;
+        },
+        getDataURL() {
+          return currentDataUrl;
+        },
+        loadDataURL(url) {
+          if (!url) return;
+          strokes = [];
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const img = new Image();
+          img.onload = () => {
+            const ratio = Math.min(canvas.width / img.width, canvas.height / img.height);
+            const w = img.width * ratio;
+            const h = img.height * ratio;
+            ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+          };
+          img.src = url;
+          hint.classList.add('hidden');
+          currentDataUrl = url;
+          certImg.src = url;
+          certImg.classList.remove('hidden');
+        },
+      };
+
+      sigPads[idx] = controller;
+      return controller;
+    }
+
+    function switchSigTab(idx, mode) {
+      const drawTab = document.getElementById(`tab-draw-${idx}`);
+      const uploadTab = document.getElementById(`tab-upload-${idx}`);
+      const drawPanel = document.getElementById(`panel-draw-${idx}`);
+      const uploadPanel = document.getElementById(`panel-upload-${idx}`);
+
+      if (mode === 'draw') {
+        drawTab.className = 'px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition';
+        uploadTab.className =
+          'px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+        drawPanel.classList.remove('hidden');
+        uploadPanel.classList.add('hidden');
+      } else {
+        uploadTab.className = 'px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition';
+        drawTab.className =
+          'px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+        uploadPanel.classList.remove('hidden');
+        drawPanel.classList.add('hidden');
+      }
+    }
+
+    function setInkColor(idx, color, btnEl) {
+      if (sigPads[idx]) sigPads[idx].setColor(color);
+      document.querySelectorAll(`.ink-btn-${idx}`).forEach((btn) => {
+        btn.classList.remove('ring-2', 'ring-amber-400');
+        btn.classList.add('ring-1', 'ring-slate-500');
+      });
+      if (btnEl) {
+        btnEl.classList.remove('ring-1', 'ring-slate-500');
+        btnEl.classList.add('ring-2', 'ring-amber-400');
+      }
+    }
+
+    function undoSig(idx) {
+      if (sigPads[idx]) sigPads[idx].undo();
+    }
+
+    function clearSig(idx) {
+      if (sigPads[idx]) sigPads[idx].clear(true);
+    }
+
+    /**
+     * ============================================================================
+     * SKALA PRATINJAU RESPONSIF OTOMATIS (1024 x 740 px)
      * ============================================================================
      */
     function updatePreviewScale() {
@@ -1645,345 +1917,259 @@
       const canvas = document.getElementById('certificate-canvas');
       if (!area || !wrapper || !canvas) return;
 
-      const style = window.getComputedStyle(area);
-      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-      const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const padding = window.innerWidth < 640 ? 24 : 48;
+      const availW = Math.max(280, area.clientWidth - padding);
+      const availH = Math.max(220, area.clientHeight - padding);
 
-      const availW = Math.max(280, area.clientWidth - padX);
-      const availH = Math.max(220, area.clientHeight - padY);
-
-      const isDesktop = window.innerWidth >= 1024;
-      const scale = isDesktop
-        ? Math.min(availW / 1024, availH / 740, 1)
-        : Math.min(availW / 1024, 1);
-
+      const scale = Math.min(availW / 1024, availH / 740, 1);
+      canvas.style.transform = `scale(${scale})`;
       wrapper.style.width = `${Math.round(1024 * scale)}px`;
       wrapper.style.height = `${Math.round(740 * scale)}px`;
-      canvas.style.transform = `scale(${scale})`;
     }
 
     /**
      * ============================================================================
-     * SINKRONISASI DATA REAL-TIME KE SERTIFIKAT
+     * RENDER JUDUL EMAS METALIK KE GAMBAR TRANSPARAN (SOLUSI BUG HTML2CANVAS)
+     * html2canvas tidak mendukung CSS `-webkit-background-clip: text`, yang memicu
+     * kotak/garis emas penuh dan hilangnya warna emas pada huruf saat di-export.
      * ============================================================================
      */
-    function syncRecipientText() {
-      const input = document.getElementById('input-recipient');
-      const target = document.getElementById('cert-recipient');
-      const badge = document.getElementById('font-size-badge');
+    function createGoldGradientTitleImage(text) {
+      const dpr = 3; // Selaras dengan scale: 3 (3072 x 2220 px)
+      const logicalW = 1024;
+      const logicalH = 84;
+      const lineBoxH = 67.2; // 64px * 1.05 line-height
 
-      const name = input.value.trim() || 'Ahmad Taufik';
-      target.textContent = name;
+      const c = document.createElement('canvas');
+      c.width = logicalW * dpr;
+      c.height = logicalH * dpr;
 
-      // Auto-fit ukuran font jika nama peserta sangat panjang
-      let size = 94;
-      if (name.length > 18) {
-        size = Math.max(48, Math.round(94 * (18 / name.length) * 1.12));
-      }
-      target.style.fontSize = `${size}px`;
-      badge.textContent = `${size}px`;
-    }
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
 
-    function syncLocationAndDate() {
-      const loc = document.getElementById('input-location').value.trim() || 'Indomobil JAC PIK';
-      const dateStr = document.getElementById('input-date-text').value.trim() || '05 Oktober 2026';
-      document.getElementById(
-        'cert-location-date'
-      ).textContent = `Yang dilaksanakan di ${loc} pada ${dateStr}`;
-    }
+      const fontSpec = "800 64px 'Montserrat', sans-serif";
+      ctx.font = fontSpec;
+      ctx.textBaseline = 'alphabetic';
 
-    function setCustomBadge(dataUrl) {
-      const svgEl = document.getElementById('gold-shield-svg');
-      const imgEl = document.getElementById('custom-badge-img');
-      const resetBtn = document.getElementById('btn-reset-badge');
-      customBadgeDataUrl = dataUrl || '';
+      const baselineY = 54;
+      const letterSpacing = 3;
 
-      if (customBadgeDataUrl) {
-        svgEl.classList.add('hidden');
-        imgEl.src = customBadgeDataUrl;
-        imgEl.classList.remove('hidden');
-        resetBtn.classList.remove('hidden');
-      } else {
-        svgEl.classList.remove('hidden');
-        imgEl.src = '';
-        imgEl.classList.add('hidden');
-        resetBtn.classList.add('hidden');
-      }
-    }
+      // Gradien vertikal emas metalik identik dengan .cert-gold-title
+      const grad = ctx.createLinearGradient(0, 0, 0, lineBoxH);
+      grad.addColorStop(0.0, '#b98937');
+      grad.addColorStop(0.26, '#ebd07c');
+      grad.addColorStop(0.52, '#c89941');
+      grad.addColorStop(0.76, '#f0d788');
+      grad.addColorStop(1.0, '#b68432');
 
-    function resetCustomBadge() {
-      setCustomBadge('');
-      saveToStorage();
-      showToast('Badge dikembalikan ke perisai emas GOLD TECHINICIAN.', 'info');
-    }
-
-    function setCustomMedal(dataUrl) {
-      const groupEl = document.getElementById('default-jac-medal-group');
-      const imgEl = document.getElementById('custom-medal-img');
-      const resetBtn = document.getElementById('btn-reset-medal');
-      customMedalDataUrl = dataUrl || '';
-
-      if (customMedalDataUrl) {
-        groupEl.classList.add('hidden');
-        imgEl.src = customMedalDataUrl;
-        imgEl.classList.remove('hidden');
-        resetBtn.classList.remove('hidden');
-      } else {
-        groupEl.classList.remove('hidden');
-        imgEl.src = '';
-        imgEl.classList.add('hidden');
-        resetBtn.classList.add('hidden');
-      }
-    }
-
-    function resetCustomMedal() {
-      setCustomMedal('');
-      saveToStorage();
-      showToast('Medali dikembalikan ke Medali Emas Pita JAC.', 'info');
-    }
-
-    /**
-     * ============================================================================
-     * TANDA TANGAN DIGITAL 2 PENYELENGGARA (DRAW + UPLOAD AUTO-TRANSPARAN)
-     * ============================================================================
-     */
-    function createSignatureController(index) {
-      const canvas = document.getElementById(`pad-canvas-${index}`);
-      const hint = document.getElementById(`pad-hint-${index}`);
-      const certImg = document.getElementById(`cert-sig-img-${index}`);
-      const scaleSlider = document.getElementById(`scale-sig-${index}`);
-      const scaleLabel = document.getElementById(`scale-label-${index}`);
-      const ctx = canvas.getContext('2d');
-
-      let inkColor = '#111827';
-      let isDrawing = false;
-      let hasContent = false;
-      let undoStack = [];
-
-      function updateScale() {
-        const val = parseInt(scaleSlider.value, 10) || 100;
-        scaleLabel.textContent = `${val}%`;
-        certImg.style.transform = `scale(${val / 100})`;
-      }
-
-      scaleSlider.addEventListener('input', () => {
-        updateScale();
-        saveToStorage();
-      });
-
-      function syncImageToCert() {
-        if (!hasContent) {
-          certImg.classList.add('hidden');
-          certImg.src = '';
-          hint.classList.remove('hidden');
-          return;
+      const drawTrackedText = (fillStyle) => {
+        ctx.fillStyle = fillStyle;
+        if ('letterSpacing' in ctx) {
+          ctx.letterSpacing = `${letterSpacing}px`;
+          ctx.textAlign = 'center';
+          ctx.fillText(text, logicalW / 2, baselineY);
+        } else {
+          const chars = Array.from(text);
+          const widths = chars.map((ch) => ctx.measureText(ch).width);
+          const totalW =
+            widths.reduce((acc, w) => acc + w, 0) + Math.max(0, chars.length - 1) * letterSpacing;
+          let curX = (logicalW - totalW) / 2;
+          ctx.textAlign = 'left';
+          chars.forEach((ch, idx) => {
+            ctx.fillText(ch, curX, baselineY);
+            curX += widths[idx] + letterSpacing;
+          });
         }
-        hint.classList.add('hidden');
-        certImg.src = canvas.toDataURL('image/png');
-        certImg.classList.remove('hidden');
-        updateScale();
-      }
-
-      function getPointerPos(e) {
-        const rect = canvas.getBoundingClientRect();
-        const rx = canvas.width / rect.width;
-        const ry = canvas.height / rect.height;
-        const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
-        return {
-          x: (clientX - rect.left) * rx,
-          y: (clientY - rect.top) * ry,
-        };
-      }
-
-      function startStroke(e) {
-        e.preventDefault();
-        if (undoStack.length >= 20) undoStack.shift();
-        undoStack.push(canvas.toDataURL('image/png'));
-        isDrawing = true;
-        const pos = getPointerPos(e);
-        ctx.strokeStyle = inkColor;
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(pos.x, pos.y);
-      }
-
-      function drawStroke(e) {
-        if (!isDrawing) return;
-        e.preventDefault();
-        const pos = getPointerPos(e);
-        ctx.lineTo(pos.x, pos.y);
-        ctx.stroke();
-        hasContent = true;
-        syncImageToCert();
-      }
-
-      function endStroke() {
-        if (!isDrawing) return;
-        isDrawing = false;
-        ctx.closePath();
-        syncImageToCert();
-        saveToStorage();
-      }
-
-      canvas.addEventListener('mousedown', startStroke);
-      canvas.addEventListener('mousemove', drawStroke);
-      window.addEventListener('mouseup', endStroke);
-      canvas.addEventListener('touchstart', startStroke, { passive: false });
-      canvas.addEventListener('touchmove', drawStroke, { passive: false });
-      canvas.addEventListener('touchend', endStroke);
-
-      // Handler Upload File Tanda Tangan + Auto-Hapus Background Putih
-      const fileInput = document.getElementById(`file-sig-${index}`);
-      fileInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            if (undoStack.length >= 20) undoStack.shift();
-            undoStack.push(canvas.toDataURL('image/png'));
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            const offCanvas = document.createElement('canvas');
-            offCanvas.width = img.width;
-            offCanvas.height = img.height;
-            const octx = offCanvas.getContext('2d');
-            octx.drawImage(img, 0, 0);
-
-            // Pixel thresholding untuk menghapus latar kertas putih
-            if (document.getElementById(`autotrans-${index}`).checked) {
-              const imgData = octx.getImageData(0, 0, offCanvas.width, offCanvas.height);
-              const d = imgData.data;
-              for (let i = 0; i < d.length; i += 4) {
-                const r = d[i];
-                const g = d[i + 1];
-                const b = d[i + 2];
-                if (r > 210 && g > 210 && b > 210) {
-                  d[i + 3] = 0;
-                }
-              }
-              octx.putImageData(imgData, 0, 0);
-            }
-
-            const ratio = Math.min(
-              (canvas.width - 16) / offCanvas.width,
-              (canvas.height - 10) / offCanvas.height
-            );
-            const dw = offCanvas.width * ratio;
-            const dh = offCanvas.height * ratio;
-            ctx.drawImage(
-              offCanvas,
-              (canvas.width - dw) / 2,
-              (canvas.height - dh) / 2,
-              dw,
-              dh
-            );
-
-            hasContent = true;
-            syncImageToCert();
-            saveToStorage();
-            showToast(`Tanda tangan Penyelenggara ${index} berhasil diunggah.`, 'success');
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-        fileInput.value = '';
-      });
-
-      sigPads[index] = {
-        setColor(color) {
-          inkColor = color;
-        },
-        undo() {
-          if (!undoStack.length) {
-            this.clear(false);
-            return;
-          }
-          const prevUrl = undoStack.pop();
-          const img = new Image();
-          img.onload = () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0);
-            const alphaCheck = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-            hasContent = false;
-            for (let i = 3; i < alphaCheck.length; i += 4) {
-              if (alphaCheck[i] > 0) {
-                hasContent = true;
-                break;
-              }
-            }
-            syncImageToCert();
-            saveToStorage();
-          };
-          img.src = prevUrl;
-        },
-        clear(notify = true) {
-          undoStack = [];
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          hasContent = false;
-          syncImageToCert();
-          saveToStorage();
-          if (notify) showToast(`Tanda tangan Penyelenggara ${index} dihapus.`, 'info');
-        },
-        getDataURL() {
-          return hasContent ? canvas.toDataURL('image/png') : '';
-        },
-        loadDataURL(url) {
-          if (!url) return;
-          const img = new Image();
-          img.onload = () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0);
-            hasContent = true;
-            syncImageToCert();
-          };
-          img.src = url;
-        },
-        updateScale,
       };
+
+      // Pass 1: Bayangan halus di belakang huruf (drop-shadow)
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 18, 42, 0.45)';
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 2;
+      ctx.shadowBlur = 3;
+      drawTrackedText(grad);
+      ctx.restore();
+
+      // Pass 2: Isi gradien emas tajam tanpa blur
+      ctx.save();
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+      drawTrackedText(grad);
+      ctx.restore();
+
+      const img = document.createElement('img');
+      img.src = c.toDataURL('image/png');
+      img.alt = text;
+      img.style.width = `${logicalW}px`;
+      img.style.height = `${logicalH}px`;
+      img.style.display = 'block';
+      img.style.margin = '0 auto';
+      img.style.pointerEvents = 'none';
+      return img;
     }
 
-    function switchSigTab(index, mode) {
-      const drawPanel = document.getElementById(`panel-draw-${index}`);
-      const uploadPanel = document.getElementById(`panel-upload-${index}`);
-      const drawTab = document.getElementById(`tab-draw-${index}`);
-      const uploadTab = document.getElementById(`tab-upload-${index}`);
+    /**
+     * ============================================================================
+     * RENDER NAMA PESERTA KALIGRAFI KE GAMBAR TRANSPARAN (SOLUSI BUG HTML2CANVAS)
+     * html2canvas salah menghitung baseline font kursif 'Great Vibes' di dalam
+     * flex container (items-end), sehingga posisi nama turun ke bawah garis emas.
+     * ============================================================================
+     */
+    function createRecipientScriptImage(text, fontSizePx) {
+      const dpr = 3; // Selaras dengan scale: 3 (3072 x 2220 px)
+      const logicalW = 1024;
+      const logicalH = 136; // Ruang vertikal cukup agar ekor huruf (f, y, g) tidak terpotong
+      const goldLineLocalY = 112; // Garis emas berada di y=356px (356 - 244 = 112px)
 
-      if (mode === 'draw') {
-        drawPanel.classList.remove('hidden');
-        uploadPanel.classList.add('hidden');
-        drawTab.className = 'px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition';
-        uploadTab.className = 'px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
-      } else {
-        drawPanel.classList.add('hidden');
-        uploadPanel.classList.remove('hidden');
-        uploadTab.className = 'px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition';
-        drawTab.className = 'px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+      const c = document.createElement('canvas');
+      c.width = logicalW * dpr;
+      c.height = logicalH * dpr;
+
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      ctx.font = `400 ${fontSizePx}px 'Great Vibes', cursive`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+
+      // Baseline diposisikan proporsional di atas garis emas agar badan huruf rapi
+      // di atas garis dan hanya ekor huruf turun (seperti f/y) yang menyentuh garis
+      const baselineOffsetAboveLine = Math.round(fontSizePx * 0.19);
+      const baselineY = goldLineLocalY - baselineOffsetAboveLine;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 18, 42, 0.52)';
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 3;
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(text, logicalW / 2, baselineY);
+      ctx.restore();
+
+      const img = document.createElement('img');
+      img.src = c.toDataURL('image/png');
+      img.alt = text;
+      img.style.position = 'absolute';
+      img.style.left = '0px';
+      img.style.top = '244px';
+      img.style.width = `${logicalW}px`;
+      img.style.height = `${logicalH}px`;
+      img.style.zIndex = '10';
+      img.style.pointerEvents = 'none';
+      return img;
+    }
+
+    /**
+     * ============================================================================
+     * RENDER KANVAS SERTIFIKAT RESOLUSI TINGGI 3X (3072 x 2220 px)
+     * ============================================================================
+     */
+    async function renderCertificateHighResCanvas() {
+      const certEl = document.getElementById('certificate-canvas');
+      await document.fonts.ready;
+
+      // Kloning elemen sertifikat ke container offscreen skala 1:1 (1024 x 740)
+      const clone = certEl.cloneNode(true);
+      clone.style.transform = 'none';
+      clone.style.position = 'fixed';
+      clone.style.left = '-9999px';
+      clone.style.top = '0';
+      clone.style.width = '1024px';
+      clone.style.height = '740px';
+      clone.style.boxShadow = 'none';
+
+      // Ganti elemen judul gradien CSS (-webkit-background-clip: text) di clone
+      // dengan gambar kanvas transparan resolusi 3x agar warna emas huruf sempurna
+      const clonedTitle = clone.querySelector('#cert-title');
+      if (clonedTitle) {
+        const titleText = (clonedTitle.textContent || DEFAULT_DATA.title).trim();
+        const goldTitleImg = createGoldGradientTitleImage(titleText);
+        clonedTitle.replaceWith(goldTitleImg);
+      }
+
+      // Ganti elemen nama peserta kaligrafi di clone dengan gambar kanvas resolusi 3x
+      // agar posisi baseline tepat di atas garis emas (tidak turun di html2canvas)
+      const clonedRecipientWrapper = clone.querySelector('#cert-recipient-wrapper');
+      const liveRecipientEl = document.getElementById('cert-recipient');
+      if (clonedRecipientWrapper && liveRecipientEl) {
+        const recipientText = (liveRecipientEl.textContent || DEFAULT_DATA.recipient).trim();
+        const computedFontSize = parseFloat(window.getComputedStyle(liveRecipientEl).fontSize) || 94;
+        const recipientImg = createRecipientScriptImage(recipientText, computedFontSize);
+        clonedRecipientWrapper.replaceWith(recipientImg);
+      }
+
+      document.body.appendChild(clone);
+
+      try {
+        return await html2canvas(clone, {
+          scale: 3,
+          width: 1024,
+          height: 740,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false,
+        });
+      } finally {
+        document.body.removeChild(clone);
       }
     }
 
-    function setInkColor(index, color, btnEl) {
-      if (sigPads[index]) sigPads[index].setColor(color);
-      document.querySelectorAll(`.ink-btn-${index}`).forEach((b) => {
-        b.classList.remove('ring-2', 'ring-amber-400');
-        b.classList.add('ring-1', 'ring-slate-500');
-      });
-      if (btnEl) {
-        btnEl.classList.remove('ring-1', 'ring-slate-500');
-        btnEl.classList.add('ring-2', 'ring-amber-400');
+    function getSanitizedFileName() {
+      const recipientName = document.getElementById('input-recipient').value.trim() || 'Peserta';
+      const cleaned = recipientName
+        .replace(/[^a-zA-Z0-9\s-_]/g, '')
+        .trim()
+        .replace(/\s+/g, '_');
+      return `Sertifikat_JAC_${cleaned || 'Peserta'}`;
+    }
+
+    /**
+     * ============================================================================
+     * EXPORT PDF (A4 LANDSCAPE) LANGSUNG KE FILE .PDF VIA JSPDF
+     * ============================================================================
+     */
+    async function downloadPDF() {
+      const btn = document.getElementById('btn-export-pdf');
+      const origHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `
+        <svg class="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+        </svg>
+        <span>Membuat PDF...</span>
+      `;
+
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          throw new Error('Library jsPDF belum termuat');
+        }
+
+        const renderedCanvas = await renderCertificateHighResCanvas();
+        const imgData = renderedCanvas.toDataURL('image/png', 1.0);
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'landscape',
+          unit: 'mm',
+          format: 'a4',
+          compress: true,
+        });
+
+        pdf.addImage(imgData, 'PNG', 0, 0, 297, 210, undefined, 'FAST');
+        pdf.save(`${getSanitizedFileName()}.pdf`);
+
+        showToast('Sertifikat PDF (A4 Landscape) berhasil diunduh!', 'success');
+      } catch (err) {
+        console.error('Export PDF gagal:', err);
+        showToast('Gagal membuat file PDF. Anda dapat menggunakan tombol Cetak.', 'warning');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
       }
-    }
-
-    function undoSig(index) {
-      if (sigPads[index]) sigPads[index].undo();
-    }
-
-    function clearSig(index) {
-      if (sigPads[index]) sigPads[index].clear(true);
     }
 
     /**
@@ -1993,9 +2179,6 @@
      */
     async function downloadHDPNG() {
       const btn = document.getElementById('btn-export-png');
-      const certEl = document.getElementById('certificate-canvas');
-      const recipientName = document.getElementById('input-recipient').value.trim() || 'Peserta';
-
       const origHTML = btn.innerHTML;
       btn.disabled = true;
       btn.innerHTML = `
@@ -2007,38 +2190,10 @@
       `;
 
       try {
-        await document.fonts.ready;
-
-        // Kloning elemen sertifikat ke container offscreen skala 1:1 (1024 x 740)
-        // agar hasil html2canvas scale: 3 tepat 3072 x 2220 px tanpa distorsi transform
-        const clone = certEl.cloneNode(true);
-        clone.style.transform = 'none';
-        clone.style.position = 'fixed';
-        clone.style.left = '-9999px';
-        clone.style.top = '0';
-        clone.style.width = '1024px';
-        clone.style.height = '740px';
-        clone.style.boxShadow = 'none';
-        document.body.appendChild(clone);
-
-        const renderedCanvas = await html2canvas(clone, {
-          scale: 3,
-          width: 1024,
-          height: 740,
-          useCORS: true,
-          backgroundColor: '#ffffff',
-          logging: false,
-        });
-
-        document.body.removeChild(clone);
-
-        const safeFileName = recipientName
-          .replace(/[^a-zA-Z0-9\s-_]/g, '')
-          .trim()
-          .replace(/\s+/g, '_');
+        const renderedCanvas = await renderCertificateHighResCanvas();
 
         const link = document.createElement('a');
-        link.download = `Sertifikat_JAC_${safeFileName || 'Peserta'}.png`;
+        link.download = `${getSanitizedFileName()}.png`;
         link.href = renderedCanvas.toDataURL('image/png', 1.0);
         document.body.appendChild(link);
         link.click();
@@ -2047,7 +2202,7 @@
         showToast('Sertifikat PNG HD (3072×2220 px) berhasil diunduh!', 'success');
       } catch (err) {
         console.error('Export PNG gagal:', err);
-        showToast('Gagal mengekspor PNG HD. Silakan gunakan Cetak / PDF.', 'warning');
+        showToast('Gagal mengekspor PNG HD. Silakan gunakan tombol Cetak.', 'warning');
       } finally {
         btn.disabled = false;
         btn.innerHTML = origHTML;
@@ -2096,7 +2251,6 @@
           })
         );
       } catch (e) {
-        // Fallback jika ukuran file gambar background melebihi kuota localStorage
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(basePayload));
         } catch (err) {}
@@ -2235,7 +2389,6 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderCertificateVectors();
 
-      // Binding input teks real-time
       document.getElementById('input-recipient').addEventListener('input', () => {
         syncRecipientText();
         saveToStorage();
@@ -2251,7 +2404,6 @@
         saveToStorage();
       });
 
-      // Date Picker Kalender -> Format Bahasa Indonesia Otomatis
       document.getElementById('input-date-picker').addEventListener('change', (e) => {
         if (!e.target.value) return;
         const [year, month, day] = e.target.value.split('-');
@@ -2282,7 +2434,7 @@
           saveToStorage();
         });
       });
-      // Upload Gambar Background Template Kustom (Klik & Drag-and-Drop)
+
       const bgDropzone = document.getElementById('bg-dropzone');
       const bgFileInput = document.getElementById('upload-bg-custom');
 
@@ -2325,7 +2477,6 @@
         saveToStorage();
       });
 
-      // Upload Gambar Badge Kustom Opsional
       const badgeFileInput = document.getElementById('upload-badge-custom');
       if (badgeFileInput) {
         badgeFileInput.addEventListener('change', (e) => {
@@ -2346,7 +2497,6 @@
         });
       }
 
-      // Upload Gambar Medali Pita JAC Kustom Opsional
       const medalFileInput = document.getElementById('upload-medal-custom');
       if (medalFileInput) {
         medalFileInput.addEventListener('change', (e) => {
@@ -2367,14 +2517,11 @@
         });
       }
 
-      // Inisialisasi Tanda Tangan 2 Penyelenggara
       createSignatureController(1);
       createSignatureController(2);
 
-      // Muat data tersimpan dari localStorage
       loadFromStorage();
 
-      // Hitung skala pratinjau responsif awal & saat layar di-resize
       updatePreviewScale();
       window.addEventListener('resize', updatePreviewScale);
     });
