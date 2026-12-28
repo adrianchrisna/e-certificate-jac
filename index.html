@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Sertifikat Online — JAC Motors & Indomobil JAC</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- html2canvas untuk Export PNG Resolusi Tinggi 3x (3072 x 2220) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <!-- Google Fonts: Montserrat & Great Vibes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+      background-color: #091322;
+      color: #e2e8f0;
+      margin: 0;
+    }
+
+    /* Kanvas Master Sertifikat 1024 x 740 px */
+    #certificate-canvas {
+      width: 1024px;
+      height: 740px;
+      position: relative;
+      background-color: #ffffff;
+      overflow: hidden;
+      transform-origin: top left;
+      box-shadow: 0 28px 65px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      user-select: none;
+    }
+
+    /* Tipografi Emas Metalik Judul CERTIFICATE */
+    .cert-gold-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 64px;
+      line-height: 1.05;
+      letter-spacing: 3px;
+      background: linear-gradient(
+        180deg,
+        #b98937 0%,
+        #ebd07c 26%,
+        #c89941 52%,
+        #f0d788 76%,
+        #b68432 100%
+      );
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 3px rgba(0, 18, 42, 0.45));
+    }
+
+    /* Subjudul OF TRAINER */
+    .cert-gold-subtitle {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 23px;
+      letter-spacing: 1.8px;
+      color: #d8b25c;
+      text-shadow: 0 2px 3px rgba(0, 18, 42, 0.42);
+    }
+
+    /* Font Kaligrafi Great Vibes Nama Peserta */
+    .cert-recipient-script {
+      font-family: 'Great Vibes', cursive;
+      font-weight: 400;
+      font-size: 94px;
+      line-height: 1.06;
+      color: #ffffff;
+      text-shadow: 0 3px 8px rgba(0, 18, 42, 0.52);
+      white-space: nowrap;
+    }
+
+    /* Garis Emas 670px di Bawah Nama Peserta */
+    .cert-gold-divider {
+      width: 670px;
+      height: 2.5px;
+      border-radius: 9999px;
+      background: linear-gradient(
+        90deg,
+        rgba(181, 131, 43, 0.25) 0%,
+        #ebd07c 15%,
+        #c89941 50%,
+        #ebd07c 85%,
+        rgba(181, 131, 43, 0.25) 100%
+      );
+    }
+
+    /* Pad Tanda Tangan Interaktif */
+    .sig-pad-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1628;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #253b5e;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3a5b8c;
+    }
+
+    /* Cetak / Simpan PDF Ukuran A4 Landscape */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #top-header,
+      #editor-sidebar,
+      #toast-container {
+        display: none !important;
+      }
+      #workspace-main,
+      #preview-area {
+        width: 100vw !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+      }
+      #scale-wrapper {
+        width: 297mm !important;
+        height: 210mm !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      #certificate-canvas {
+        width: 297mm !important;
+        height: 210mm !important;
+        transform: none !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:h-screen lg:overflow-hidden">
+  <!-- Toast Notifikasi Non-Blocking -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =========================================================================
+       HEADER APLIKASI (DARK SLATE)
+  ========================================================================== -->
+  <header
+    id="top-header"
+    class="bg-slate-900/95 border-b border-slate-800 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 z-30 shadow-lg"
+  >
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-black text-xs flex items-center justify-center shadow">
+        JAC
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-extrabold text-white tracking-tight">
+            Generator Sertifikat Online JAC Motors &amp; Indomobil JAC
+          </h1>
+          <span class="hidden md:inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
+            GOLD TECHNICIAN EDITION
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400">
+          Edit real-time • Tanda tangan digital 2 penyelenggara • Export PNG HD 3072×2220 &amp; PDF A4
+        </p>
+      </div>
+    </div>
+
+    <!-- Tombol Aksi Utama -->
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        onclick="resetDefault()"
+        class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition flex items-center gap-1.5"
+      >
+        <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>Reset Default</span>
+      </button>
+
+      <button
+        type="button"
+        onclick="window.print()"
+        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 text-xs font-bold transition flex items-center gap-1.5"
+      >
+        <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Cetak / PDF (A4)</span>
+      </button>
+
+      <button
+        type="button"
+        id="btn-export-png"
+        onclick="downloadHDPNG()"
+        class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 text-xs font-extrabold shadow-lg transition flex items-center gap-1.5"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+        </svg>
+        <span>Download PNG HD</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       WORKSPACE UTAMA: SIDEBAR KIRI (410px) + PRATINJAU KANAN AUTO-SCALE
+  ========================================================================== -->
+  <div id="workspace-main" class="flex-1 flex flex-col lg:flex-row lg:overflow-hidden">
+    <!-- SIDEBAR EDITOR KIRI (410px) -->
+    <aside
+      id="editor-sidebar"
+      class="w-full lg:w-[410px] shrink-0 bg-[#0d182b] border-b lg:border-b-0 lg:border-r border-slate-800 overflow-y-auto p-5 space-y-5 z-20"
+    >
+      <!-- =====================================================================
+           BAGIAN 1 — BACKGROUND SERTIFIKAT (UPLOAD GAMBAR KUSTOM)
+      ====================================================================== -->
+      <section class="p-4 rounded-2xl bg-slate-900/85 border border-slate-800 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-extrabold flex items-center justify-center">
+              1
+            </span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-white">
+              Background Sertifikat
+            </h2>
+          </div>
+          <span id="bg-dim-badge" class="text-[10px] font-mono text-slate-400">1024×740 px</span>
+        </div>
+
+        <!-- Area Dropzone & Pratinjau Thumbnail Background -->
+        <div
+          id="bg-dropzone"
+          class="relative rounded-xl border-2 border-dashed border-slate-600 hover:border-amber-400 bg-slate-950/90 p-3 transition cursor-pointer group"
+        >
+          <input type="file" id="upload-bg-custom" accept="image/*" class="hidden" />
+          <div class="flex items-center gap-3">
+            <!-- Thumbnail Mini -->
+            <div class="w-20 h-14 rounded-lg overflow-hidden border border-slate-700 bg-slate-900 shrink-0 relative flex items-center justify-center">
+              <img
+                id="bg-preview-thumb"
+                alt="Preview Background"
+                class="hidden w-full h-full object-cover"
+              />
+              <div id="bg-default-thumb" class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#005293] via-[#003b70] to-white text-[9px] font-bold">
+                <span class="text-white drop-shadow">JAC</span>
+                <span class="text-slate-800 mt-1">Default</span>
+              </div>
+            </div>
+
+            <!-- Keterangan & Aksi Upload -->
+            <div class="flex-1 min-w-0">
+              <p id="bg-status-text" class="text-xs font-bold text-white truncate group-hover:text-amber-300 transition">
+                Ganti Background (Upload Gambar)
+              </p>
+              <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">
+                Klik atau seret gambar (JPG, PNG, WEBP) ke sini
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tombol Pilih Gambar & Reset Default -->
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="document.getElementById('upload-bg-custom').click()"
+            class="flex-1 py-2 px-3 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-300 text-xs font-bold transition flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Pilih Gambar Background</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-reset-bg"
+            onclick="resetCustomBg()"
+            class="hidden py-2 px-3 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-800 text-xs font-bold transition"
+          >
+            Reset
+          </button>
+        </div>
+
+        <!-- Pengaturan Penyesuaian Gambar & Elemen Overlay -->
+        <div class="pt-1 space-y-2 border-t border-slate-800/80">
+          <div class="flex items-center justify-between gap-2">
+            <label for="select-bg-fit" class="text-[11px] font-semibold text-slate-300">
+              Skala Gambar:
+            </label>
+            <select
+              id="select-bg-fit"
+              class="px-2.5 py-1 text-[11px] bg-slate-950 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+            >
+              <option value="fill">Penuh Sesuai Kanvas (Stretch)</option>
+              <option value="cover">Proporsional Penuh (Cover)</option>
+              <option value="contain">Utuh Tanpa Terpotong (Contain)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+              <input type="checkbox" id="toggle-top-logos" checked class="rounded accent-amber-400" />
+              <span>Logo JAC Atas</span>
+            </label>
+            <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+              <input type="checkbox" id="toggle-top-badge" checked class="rounded accent-amber-400" />
+              <span>Badge Kanan Atas</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           BAGIAN 2 — DATA UTAMA SERTIFIKAT (EDITABLE)
+      ====================================================================== -->
+      <section class="p-4 rounded-2xl bg-slate-900/85 border border-slate-800 space-y-3.5">
+        <div class="flex items-center gap-2 border-b border-slate-800 pb-2.5">
+          <span class="w-6 h-6 rounded-lg bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold flex items-center justify-center">
+            2
+          </span>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-white">
+            Data Utama Sertifikat
+          </h2>
+        </div>
+
+        <!-- Nama Peserta -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="input-recipient" class="text-xs font-semibold text-slate-300">
+              Nama Peserta
+            </label>
+            <span id="font-size-badge" class="text-[10px] font-mono text-amber-300">94px</span>
+          </div>
+          <input
+            type="text"
+            id="input-recipient"
+            value="Ahmad Taufik"
+            placeholder="Masukkan nama peserta..."
+            class="w-full px-3.5 py-2 text-sm bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400 transition"
+          />
+        </div>
+
+        <!-- Lokasi Training -->
+        <div>
+          <label for="input-location" class="block text-xs font-semibold text-slate-300 mb-1">
+            Lokasi Training
+          </label>
+          <input
+            type="text"
+            id="input-location"
+            value="Indomobil JAC PIK"
+            placeholder="Contoh: Indomobil JAC PIK"
+            class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition"
+          />
+        </div>
+
+        <!-- Tanggal Training (Teks Bebas + Date Picker Kalender Indonesia) -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="input-date-text" class="text-xs font-semibold text-slate-300">
+              Tanggal Training
+            </label>
+            <label class="text-[11px] text-amber-300 hover:text-amber-200 font-semibold cursor-pointer flex items-center gap-1.5">
+              <span>Kalender:</span>
+              <input
+                type="date"
+                id="input-date-picker"
+                value="2026-10-05"
+                class="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-0.5 text-[11px] text-white cursor-pointer"
+              />
+            </label>
+          </div>
+          <input
+            type="text"
+            id="input-date-text"
+            value="05 Oktober 2026"
+            placeholder="Contoh: 05 Oktober 2026"
+            class="w-full px-3.5 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition"
+          />
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           BAGIAN 3 — JUDUL, PROGRAM & BADGE (OPSIONAL)
+      ====================================================================== -->
+      <section class="p-4 rounded-2xl bg-slate-900/85 border border-slate-800 space-y-3.5">
+        <div class="flex items-center gap-2 border-b border-slate-800 pb-2.5">
+          <span class="w-6 h-6 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-extrabold flex items-center justify-center">
+            3
+          </span>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-white">
+            Judul, Program &amp; Badge
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="input-title" class="block text-[11px] font-semibold text-slate-300 mb-1">
+              Judul Utama
+            </label>
+            <input
+              type="text"
+              id="input-title"
+              value="CERTIFICATE"
+              class="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white font-bold uppercase focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+          <div>
+            <label for="input-subtitle" class="block text-[11px] font-semibold text-slate-300 mb-1">
+              Sub-Judul
+            </label>
+            <input
+              type="text"
+              id="input-subtitle"
+              value="OF TRAINER"
+              class="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white font-bold uppercase focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="input-program" class="block text-[11px] font-semibold text-slate-300 mb-1">
+            Program Kompetensi
+          </label>
+          <input
+            type="text"
+            id="input-program"
+            value="Blue Technician (Cross Competence System Technician)"
+            class="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="input-badge-top" class="block text-[11px] font-semibold text-slate-300 mb-1">
+              Teks Badge Atas
+            </label>
+            <input
+              type="text"
+              id="input-badge-top"
+              value="GOLD"
+              class="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-xl text-amber-300 font-extrabold uppercase focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+          <div>
+            <label for="input-badge-sub" class="block text-[11px] font-semibold text-slate-300 mb-1">
+              Teks Badge Bawah
+            </label>
+            <input
+              type="text"
+              id="input-badge-sub"
+              value="TECHINICIAN"
+              class="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+        </div>
+
+        <!-- Upload Gambar Badge Kustom Opsional -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <label class="flex-1 py-2 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-dashed border-slate-600 hover:border-amber-400 cursor-pointer transition text-center">
+            <span class="text-[11px] font-bold text-slate-200">Upload Gambar Badge Kustom</span>
+            <input type="file" id="upload-badge-custom" accept="image/*" class="hidden" />
+          </label>
+          <button
+            type="button"
+            id="btn-reset-badge"
+            onclick="resetCustomBadge()"
+            class="hidden px-2.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-800 text-[11px] font-bold"
+          >
+            Default
+          </button>
+        </div>
+
+        <!-- Upload Gambar Medali Pita JAC Kustom Opsional -->
+        <div class="flex items-center justify-between gap-2">
+          <label class="flex-1 py-2 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-dashed border-slate-600 hover:border-amber-400 cursor-pointer transition text-center">
+            <span class="text-[11px] font-bold text-slate-200">Upload Medali Pita JAC</span>
+            <input type="file" id="upload-medal-custom" accept="image/*" class="hidden" />
+          </label>
+          <button
+            type="button"
+            id="btn-reset-medal"
+            onclick="resetCustomMedal()"
+            class="hidden px-2.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-800 text-[11px] font-bold"
+          >
+            Default
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           BAGIAN 4 — PENYELENGGARA 1 (KIRI) & TANDA TANGAN DIGITAL
+      ====================================================================== -->
+      <section class="p-4 rounded-2xl bg-slate-900/85 border border-slate-800 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold flex items-center justify-center">
+              4
+            </span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-white">
+              Penyelenggara 1 (Kiri)
+            </h2>
+          </div>
+          <span class="text-[10px] text-slate-400 font-semibold">TTD Kiri</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="input-org1-name" class="block text-[11px] font-semibold text-slate-300 mb-1">
+              Nama Penyelenggara
+            </label>
+            <input
+              type="text"
+              id="input-org1-name"
+              value="Edo Dwi Putro"
+              class="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+          <div>
+            <label for="input-org1-role" class="block text-[11px] font-semibold text-slate-300 mb-1">
+              Jabatan
+            </label>
+            <input
+              type="text"
+              id="input-org1-role"
+              value="Penyelenggara"
+              class="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+        </div>
+
+        <!-- Tab Mode: Gambar TTD vs Upload TTD -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="inline-flex p-0.5 rounded-xl bg-slate-950 border border-slate-800">
+            <button
+              type="button"
+              id="tab-draw-1"
+              onclick="switchSigTab(1, 'draw')"
+              class="px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition"
+            >
+              Gambar TTD
+            </button>
+            <button
+              type="button"
+              id="tab-upload-1"
+              onclick="switchSigTab(1, 'upload')"
+              class="px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition"
+            >
+              Upload TTD
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              onclick="undoSig(1)"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-semibold"
+            >
+              Undo
+            </button>
+            <button
+              type="button"
+              onclick="clearSig(1)"
+              class="px-2.5 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-800 text-[11px] font-semibold"
+            >
+              Hapus
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel Gambar TTD 1 -->
+        <div id="panel-draw-1" class="space-y-2">
+          <div class="flex items-center justify-between text-[11px] text-slate-300">
+            <div class="flex items-center gap-2">
+              <span>Warna Tinta:</span>
+              <button
+                type="button"
+                onclick="setInkColor(1, '#111827', this)"
+                class="ink-btn-1 w-4 h-4 rounded-full bg-[#111827] ring-2 ring-amber-400"
+                title="Hitam"
+              ></button>
+              <button
+                type="button"
+                onclick="setInkColor(1, '#0f2c59', this)"
+                class="ink-btn-1 w-4 h-4 rounded-full bg-[#0f2c59] ring-1 ring-slate-500"
+                title="Biru Navy"
+              ></button>
+              <button
+                type="button"
+                onclick="setInkColor(1, '#374151', this)"
+                class="ink-btn-1 w-4 h-4 rounded-full bg-[#374151] ring-1 ring-slate-500"
+                title="Abu Gelap"
+              ></button>
+            </div>
+            <span class="text-[10px] text-slate-400">Mouse / Touch</span>
+          </div>
+
+          <div class="relative rounded-xl overflow-hidden border-2 border-dashed border-slate-600">
+            <canvas id="pad-canvas-1" width="330" height="110" class="sig-pad-canvas w-full h-[105px] block"></canvas>
+            <span
+              id="pad-hint-1"
+              class="pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] font-medium text-slate-400"
+            >
+              Tanda tangan Penyelenggara 1 di sini
+            </span>
+          </div>
+        </div>
+
+        <!-- Panel Upload TTD 1 -->
+        <div id="panel-upload-1" class="hidden space-y-2 p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <label class="flex flex-col items-center justify-center gap-1 py-3.5 px-3 border-2 border-dashed border-slate-700 hover:border-amber-400 rounded-xl cursor-pointer transition text-center">
+            <span class="text-xs font-bold text-white">Pilih File Gambar TTD (PNG / JPG)</span>
+            <span class="text-[10px] text-slate-400">Mendukung foto/scan tanda tangan kertas putih</span>
+            <input type="file" id="file-sig-1" accept="image/*" class="hidden" />
+          </label>
+          <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+            <input type="checkbox" id="autotrans-1" checked class="rounded accent-amber-400" />
+            <span>Auto-Hapus Background Putih (Transparan)</span>
+          </label>
+        </div>
+
+        <!-- Slider Skala TTD 1 -->
+        <div class="pt-1">
+          <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+            <span>Skala Ukuran Tanda Tangan</span>
+            <span id="scale-label-1" class="font-mono text-amber-300">100%</span>
+          </div>
+          <input
+            type="range"
+            id="scale-sig-1"
+            min="60"
+            max="150"
+            value="100"
+            class="w-full accent-amber-400 cursor-pointer"
+          />
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           BAGIAN 5 — PENYELENGGARA 2 (KANAN) & TANDA TANGAN DIGITAL
+      ====================================================================== -->
+      <section class="p-4 rounded-2xl bg-slate-900/85 border border-slate-800 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-extrabold flex items-center justify-center">
+              5
+            </span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-white">
+              Penyelenggara 2 (Kanan)
+            </h2>
+          </div>
+          <span class="text-[10px] text-slate-400 font-semibold">TTD Kanan</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="input-org2-name" class="block text-[11px] font-semibold text-slate-300 mb-1">
+              Nama Penyelenggara
+            </label>
+            <input
+              type="text"
+              id="input-org2-name"
+              value="Reggie Kurnia"
+              class="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+          <div>
+            <label for="input-org2-role" class="block text-[11px] font-semibold text-slate-300 mb-1">
+              Jabatan
+            </label>
+            <input
+              type="text"
+              id="input-org2-role"
+              value="Penyelenggara"
+              class="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+        </div>
+
+        <!-- Tab Mode: Gambar TTD vs Upload TTD -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="inline-flex p-0.5 rounded-xl bg-slate-950 border border-slate-800">
+            <button
+              type="button"
+              id="tab-draw-2"
+              onclick="switchSigTab(2, 'draw')"
+              class="px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition"
+            >
+              Gambar TTD
+            </button>
+            <button
+              type="button"
+              id="tab-upload-2"
+              onclick="switchSigTab(2, 'upload')"
+              class="px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition"
+            >
+              Upload TTD
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              onclick="undoSig(2)"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-semibold"
+            >
+              Undo
+            </button>
+            <button
+              type="button"
+              onclick="clearSig(2)"
+              class="px-2.5 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-800 text-[11px] font-semibold"
+            >
+              Hapus
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel Gambar TTD 2 -->
+        <div id="panel-draw-2" class="space-y-2">
+          <div class="flex items-center justify-between text-[11px] text-slate-300">
+            <div class="flex items-center gap-2">
+              <span>Warna Tinta:</span>
+              <button
+                type="button"
+                onclick="setInkColor(2, '#111827', this)"
+                class="ink-btn-2 w-4 h-4 rounded-full bg-[#111827] ring-2 ring-amber-400"
+                title="Hitam"
+              ></button>
+              <button
+                type="button"
+                onclick="setInkColor(2, '#0f2c59', this)"
+                class="ink-btn-2 w-4 h-4 rounded-full bg-[#0f2c59] ring-1 ring-slate-500"
+                title="Biru Navy"
+              ></button>
+              <button
+                type="button"
+                onclick="setInkColor(2, '#374151', this)"
+                class="ink-btn-2 w-4 h-4 rounded-full bg-[#374151] ring-1 ring-slate-500"
+                title="Abu Gelap"
+              ></button>
+            </div>
+            <span class="text-[10px] text-slate-400">Mouse / Touch</span>
+          </div>
+
+          <div class="relative rounded-xl overflow-hidden border-2 border-dashed border-slate-600">
+            <canvas id="pad-canvas-2" width="330" height="110" class="sig-pad-canvas w-full h-[105px] block"></canvas>
+            <span
+              id="pad-hint-2"
+              class="pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] font-medium text-slate-400"
+            >
+              Tanda tangan Penyelenggara 2 di sini
+            </span>
+          </div>
+        </div>
+
+        <!-- Panel Upload TTD 2 -->
+        <div id="panel-upload-2" class="hidden space-y-2 p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <label class="flex flex-col items-center justify-center gap-1 py-3.5 px-3 border-2 border-dashed border-slate-700 hover:border-amber-400 rounded-xl cursor-pointer transition text-center">
+            <span class="text-xs font-bold text-white">Pilih File Gambar TTD (PNG / JPG)</span>
+            <span class="text-[10px] text-slate-400">Mendukung foto/scan tanda tangan kertas putih</span>
+            <input type="file" id="file-sig-2" accept="image/*" class="hidden" />
+          </label>
+          <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+            <input type="checkbox" id="autotrans-2" checked class="rounded accent-amber-400" />
+            <span>Auto-Hapus Background Putih (Transparan)</span>
+          </label>
+        </div>
+
+        <!-- Slider Skala TTD 2 -->
+        <div class="pt-1">
+          <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+            <span>Skala Ukuran Tanda Tangan</span>
+            <span id="scale-label-2" class="font-mono text-amber-300">100%</span>
+          </div>
+          <input
+            type="range"
+            id="scale-sig-2"
+            min="60"
+            max="150"
+            value="100"
+            class="w-full accent-amber-400 cursor-pointer"
+          />
+        </div>
+      </section>
+    </aside>
+
+    <!-- =========================================================================
+         AREA PRATINJAU KANAN (AUTO-SCALE RESPONSIVE 1024 x 740 px)
+    ========================================================================== -->
+    <main
+      id="preview-area"
+      class="flex-1 overflow-auto p-4 sm:p-6 lg:p-8 flex items-center justify-center bg-[#07101e] bg-[radial-gradient(#172b4d_1px,transparent_1px)] [background-size:20px_20px]"
+    >
+      <div id="scale-wrapper" class="relative shrink-0">
+        <!-- ===================================================================
+             KANVAS SERTIFIKAT MASTER (1024px x 740px)
+        ==================================================================== -->
+        <div id="certificate-canvas">
+          <!-- Gambar Background Template Kustom (Jika Diunggah Pengguna) -->
+          <img
+            id="custom-bg-img"
+            alt="Custom Background Template"
+            class="hidden absolute inset-0 w-full h-full object-fill pointer-events-none"
+          />
+
+          <!-- LAYER 1: LATAR BELAKANG SVG PRESISI SESUAI CERTIFICATE TRAINING TEMPLATE -->
+          <svg
+            id="default-bg-svg"
+            viewBox="0 0 1024 740"
+            width="1024"
+            height="740"
+            class="absolute inset-0 w-full h-full pointer-events-none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <!-- Gradien Biru Royal JAC (#002e59 di tepi ke #0068b7 bercahaya di tengah) -->
+              <radialGradient id="jacRoyalBlue" cx="50%" cy="42%" r="62%" fx="50%" fy="42%">
+                <stop offset="0%" stop-color="#0068b7" />
+                <stop offset="48%" stop-color="#005293" />
+                <stop offset="100%" stop-color="#002e59" />
+              </radialGradient>
+
+              <!-- Gradien Pita Emas Metalik Meruncing (Sama persis Certificate Training Template_2.jpg) -->
+              <linearGradient id="ribbonGoldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#9e6d1c" />
+                <stop offset="12%" stop-color="#cf9f3c" />
+                <stop offset="28%" stop-color="#f7e699" />
+                <stop offset="43%" stop-color="#c99530" />
+                <stop offset="50%" stop-color="#8f6014" />
+                <stop offset="57%" stop-color="#c99530" />
+                <stop offset="72%" stop-color="#f7e699" />
+                <stop offset="88%" stop-color="#cf9f3c" />
+                <stop offset="100%" stop-color="#9e6d1c" />
+              </linearGradient>
+
+              <!-- Gradien Pita Merah Crimson (#8f0f15 ke #c91820) -->
+              <linearGradient id="crimsonBandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#8a0d13" />
+                <stop offset="24%" stop-color="#c4171f" />
+                <stop offset="50%" stop-color="#9e1118" />
+                <stop offset="76%" stop-color="#c4171f" />
+                <stop offset="100%" stop-color="#8a0d13" />
+              </linearGradient>
+
+              <!-- Gradien Koin Medali Emas 3D Presisi (Badge JAC Vertificate.png) -->
+              <linearGradient id="medalCoinGrad" x1="0%" y1="15%" x2="100%" y2="85%">
+                <stop offset="0%" stop-color="#c5962c" />
+                <stop offset="28%" stop-color="#f7e48b" />
+                <stop offset="52%" stop-color="#cfa135" />
+                <stop offset="78%" stop-color="#f5df82" />
+                <stop offset="100%" stop-color="#b8861e" />
+              </linearGradient>
+
+              <!-- Gradien Pita Biru Dongker & Merah Marun Swallowtail -->
+              <linearGradient id="medalBlueRibbonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#083052" />
+                <stop offset="50%" stop-color="#0c416d" />
+                <stop offset="100%" stop-color="#093357" />
+              </linearGradient>
+
+              <linearGradient id="medalRedRibbonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7c1217" />
+                <stop offset="50%" stop-color="#9e1c22" />
+                <stop offset="100%" stop-color="#7a1116" />
+              </linearGradient>
+
+              <filter id="medalDropShadow" x="-25%" y="-25%" width="150%" height="150%">
+                <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.32" />
+              </filter>
+
+              <!-- Clip Path Area Biru Atas: Ujung kiri/kanan di y=488, melengkung S halus menuju pusat medali (512, 525) -->
+              <clipPath id="upperRoyalClip">
+                <path d="M 0 0 L 1024 0 L 1024 488 C 909 516, 739 514, 560 521 C 536 522, 522 524, 512 525 C 502 524, 488 522, 464 521 C 285 514, 115 516, 0 488 Z" />
+              </clipPath>
+            </defs>
+
+            <!-- Latar Bawah Putih Bersih (#ffffff) -->
+            <rect x="0" y="0" width="1024" height="740" fill="#ffffff" />
+
+            <!-- Bingkai Garis Emas Bawah Bersudut Lengkung Cekung ke Dalam (Scooped Corners sesuai Certificate Training Template_2.jpg) -->
+            <path
+              d="M 18 508 L 18 698 A 40 40 0 0 1 58 738 L 966 738 A 40 40 0 0 1 1006 698 L 1006 508"
+              fill="none"
+              stroke="#d4ae5a"
+              stroke-width="1.65"
+            />
+
+            <!-- Area Biru Royal Atas & Pola Garis Gelombang Halus (Guilloche Waves) -->
+            <g clip-path="url(#upperRoyalClip)">
+              <rect x="0" y="0" width="1024" height="540" fill="url(#jacRoyalBlue)" />
+              <g id="guilloche-layer" stroke="rgba(255,255,255,0.105)" stroke-width="1.0" fill="none"></g>
+            </g>
+
+            <!-- Pita Lengkung Merah Crimson (Meruncing Tajam di Ujung Kiri/Kanan y=490, Lebar 30px di Tengah) -->
+            <path
+              d="M 0 489.5 C 125 521, 300 527, 464 538 L 560 538 C 724 527, 899 521, 1024 489.5 L 1024 491 C 914 531, 739 543, 560 568 L 464 568 C 285 543, 110 531, 0 491 Z"
+              fill="url(#crimsonBandGrad)"
+            />
+
+            <!-- Pita Emas Metalik Meruncing (Meruncing Tajam di Ujung Kiri/Kanan y=488, Lebar 17px di Tengah) -->
+            <path
+              d="M 0 488 C 115 516, 285 514, 464 521 L 560 521 C 739 514, 909 516, 1024 488 L 1024 489.5 C 899 521, 724 527, 560 538 L 464 538 C 300 527, 125 521, 0 489.5 Z"
+              fill="url(#ribbonGoldGrad)"
+            />
+
+            <!-- Medali Emas Bergerigi Halus 24 Lengkungan Sinus & Pita Swallowtail di Pusat Pita (x=512, y=554) -->
+            <g id="default-jac-medal-group" filter="url(#medalDropShadow)">
+              <!-- Pita Kiri Biru Dongker (#0c416d) Ekor Burung Walet + 2 Garis Emas Sejajar Tepi -->
+              <g transform="translate(512, 554) rotate(22)">
+                <polygon points="-22,18 6,18 6,96 -8,81 -22,96" fill="url(#medalBlueRibbonGrad)" />
+                <line x1="-18.5" y1="22" x2="-18.5" y2="92.2" stroke="#d9b252" stroke-width="1.35" />
+                <line x1="2.5" y1="22" x2="2.5" y2="92.2" stroke="#d9b252" stroke-width="1.35" />
+              </g>
+
+              <!-- Pita Kanan Merah Marun/Crimson (#9e1c22) Ekor Burung Walet + 2 Garis Emas Sejajar Tepi -->
+              <g transform="translate(512, 554) rotate(-22)">
+                <polygon points="-6,18 22,18 22,96 8,81 -6,96" fill="url(#medalRedRibbonGrad)" />
+                <line x1="-2.5" y1="22" x2="-2.5" y2="92.2" stroke="#d9b252" stroke-width="1.35" />
+                <line x1="18.5" y1="22" x2="18.5" y2="92.2" stroke="#d9b252" stroke-width="1.35" />
+              </g>
+
+              <!-- Roda Koin Bergerigi Halus 24 Lengkungan Sinus (Di-render via JS) -->
+              <path
+                id="fluted-medal-rim"
+                fill="url(#medalCoinGrad)"
+                stroke="#9a6b19"
+                stroke-width="0.9"
+              />
+
+              <!-- 2 Garis Cincin Konsentris Tipis Cokelat-Perunggu (#8a5b10) di Bagian Dalam Pinggiran Medali -->
+              <circle cx="512" cy="554" r="43.2" fill="none" stroke="#8a5b10" stroke-width="1.15" />
+              <circle cx="512" cy="554" r="40.2" fill="none" stroke="#8a5b10" stroke-width="0.95" />
+
+              <!-- Sepasang Cabang Daun Salam Simetris (Tangkai Melengkung + 13 Pasang Daun Runcing #734808) -->
+              <g id="laurel-wreath-layer"></g>
+
+              <!-- Bintang 5 Sudut (#734808) di Bagian Bawah Tengah di Antara Pangkal Daun Salam -->
+              <polygon
+                points="512,579.8 513.6,583.9 518.0,584.1 514.5,586.7 515.7,590.9 512,588.5 508.3,590.9 509.5,586.7 506.0,584.1 510.4,583.9"
+                fill="#734808"
+              />
+
+              <!-- Tulisan Geometris Tebal "JAC" Berwarna Cokelat-Perunggu Tua (#734808) Khas JAC Motors -->
+              <g transform="translate(483, 546.2) scale(0.67)" fill="#734808">
+                <path d="M 14.5 0 L 24.5 0 L 24.5 14.2 C 24.5 19.6 20.4 22 12.8 22 L 3 22 C 1.1 22 0 21 0 19.2 L 0 14.2 L 11.2 14.2 C 13.4 14.2 14.5 13.3 14.5 11.4 Z" />
+                <path
+                  fill-rule="evenodd"
+                  d="M 37.5 0 L 47.5 0 L 59.5 22 L 48.5 22 L 46.3 17.8 L 38.7 17.8 L 36.5 22 L 25.5 22 Z M 42.5 6.2 L 39.8 12.6 L 45.2 12.6 Z"
+                />
+                <path d="M 73.5 0 L 86 0 L 86 6.8 L 74.2 6.8 C 70.6 6.8 68.8 8.4 68.8 11 C 68.8 13.6 70.6 15.2 74.2 15.2 L 86 15.2 L 86 22 L 73.5 22 C 63.8 22 59 17.4 59 11 C 59 4.6 63.8 0 73.5 0 Z" />
+              </g>
+            </g>
+          </svg>
+
+          <!-- Gambar Medali Pita JAC Kustom (Jika Diunggah di Panel Editor) -->
+          <img
+            id="custom-medal-img"
+            alt="Custom Medali JAC"
+            class="hidden pointer-events-none object-contain drop-shadow-md"
+            style="position: absolute; left: 454px; top: 498px; width: 116px; height: 152px; z-index: 6;"
+          />
+
+          <!-- LAYER 2: HEADER LOGO ATAS (Terpusat di top: 50px, gap: 34px) -->
+          <div
+            id="cert-top-logos"
+            class="absolute left-0 right-0 flex items-center justify-center"
+            style="top: 50px; gap: 34px;"
+          >
+            <!-- Logo Kiri: Vektor Presisi "JAC MOTORS" ((HORI) JAC Motors White.png) -->
+            <svg
+              width="196"
+              height="24"
+              viewBox="0 0 196 24"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="JAC MOTORS"
+            >
+              <!-- J dengan ujung kiri datar melengkung -->
+              <path
+                d="M 14.5 1 L 24.5 1 L 24.5 15.2 C 24.5 20.6 20.4 23 12.8 23 L 3 23 C 1.1 23 0 22 0 20.2 L 0 15.2 L 11.2 15.2 C 13.4 15.2 14.5 14.3 14.5 12.4 Z"
+                fill="#ffffff"
+              />
+              <!-- A trapesium puncak datar dengan lubang segitiga -->
+              <path
+                fill-rule="evenodd"
+                d="M 37.5 1 L 47.5 1 L 59.5 23 L 48.5 23 L 46.3 18.8 L 38.7 18.8 L 36.5 23 L 25.5 23 Z M 42.5 7.2 L 39.8 13.6 L 45.2 13.6 Z"
+                fill="#ffffff"
+              />
+              <!-- C oval lebar dengan potongan horizontal -->
+              <path
+                d="M 73.5 1 L 86 1 L 86 7.8 L 74.2 7.8 C 70.6 7.8 68.8 9.4 68.8 12 C 68.8 14.6 70.6 16.2 74.2 16.2 L 86 16.2 L 86 23 L 73.5 23 C 63.8 23 59 18.4 59 12 C 59 5.6 63.8 1 73.5 1 Z"
+                fill="#ffffff"
+              />
+              <!-- MOTORS sejajar cap-height -->
+              <text
+                x="94"
+                y="22.5"
+                fill="#ffffff"
+                font-family="Montserrat, sans-serif"
+                font-weight="500"
+                font-size="22.5"
+                letter-spacing="1.6"
+              >
+                MOTORS
+              </text>
+            </svg>
+
+            <!-- Logo Kanan: Vektor Presisi "INDOMOBIL JAC" ((HORI) Logo indomobil JAC Outline_2.png) -->
+            <svg
+              width="216"
+              height="30"
+              viewBox="0 0 216 30"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="INDOMOBIL JAC"
+            >
+              <!-- Latar Kapsul Heksagonal Putih -->
+              <path
+                d="M 10.5 0.6 L 205.5 0.6 C 207.5 0.6 209.2 1.7 210.1 3.5 L 215.2 13.4 C 215.8 14.5 215.8 15.5 215.2 16.6 L 210.1 26.5 C 209.2 28.3 207.5 29.4 205.5 29.4 L 10.5 29.4 C 8.5 29.4 6.8 28.3 5.9 26.5 L 0.8 16.6 C 0.2 15.5 0.2 14.5 0.8 13.4 L 5.9 3.5 C 6.8 1.7 8.5 0.6 10.5 0.6 Z"
+                fill="#ffffff"
+              />
+              <!-- Bagian Kanan Merah Solid #cc0000 dengan Pemisah Chevron Lancip -->
+              <path
+                d="M 134.5 0.6 L 205.5 0.6 C 207.5 0.6 209.2 1.7 210.1 3.5 L 215.2 13.4 C 215.8 14.5 215.8 15.5 215.2 16.6 L 210.1 26.5 C 209.2 28.3 207.5 29.4 205.5 29.4 L 133 29.4 L 141.5 16.2 C 142.1 15.3 142.1 14.7 141.5 13.8 Z"
+                fill="#cc0000"
+              />
+              <!-- Garis Bingkai Abu-Abu #939598 -->
+              <path
+                d="M 10.5 0.6 L 205.5 0.6 C 207.5 0.6 209.2 1.7 210.1 3.5 L 215.2 13.4 C 215.8 14.5 215.8 15.5 215.2 16.6 L 210.1 26.5 C 209.2 28.3 207.5 29.4 205.5 29.4 L 10.5 29.4 C 8.5 29.4 6.8 28.3 5.9 26.5 L 0.8 16.6 C 0.2 15.5 0.2 14.5 0.8 13.4 L 5.9 3.5 C 6.8 1.7 8.5 0.6 10.5 0.6 Z"
+                fill="none"
+                stroke="#939598"
+                stroke-width="0.95"
+              />
+              <!-- Teks Biru #00549f "IND" -->
+              <text
+                x="14"
+                y="21.8"
+                fill="#00549f"
+                font-family="Montserrat, sans-serif"
+                font-weight="900"
+                font-size="18.6"
+                letter-spacing="0.2"
+              >
+                IND
+              </text>
+              <!-- Huruf O Pertama Berupa 3 Lingkaran Target Konsentris Merah #cc0000 -->
+              <g transform="translate(60.5, 15)">
+                <circle r="8.2" fill="#cc0000" />
+                <circle r="6.4" fill="#ffffff" />
+                <circle r="4.9" fill="#cc0000" />
+                <circle r="3.3" fill="#ffffff" />
+                <circle r="2.0" fill="#cc0000" />
+                <circle r="0.9" fill="#ffffff" />
+              </g>
+              <!-- Teks Biru #00549f "MOBIL" -->
+              <text
+                x="72"
+                y="21.8"
+                fill="#00549f"
+                font-family="Montserrat, sans-serif"
+                font-weight="900"
+                font-size="18.6"
+                letter-spacing="0.2"
+              >
+                MOBIL
+              </text>
+              <!-- Teks Geometris Putih Tebal "JAC" di Bagian Merah -->
+              <g transform="translate(148, 7.6) scale(0.67)" fill="#ffffff">
+                <path d="M 14.5 0 L 24.5 0 L 24.5 14.2 C 24.5 19.6 20.4 22 12.8 22 L 3 22 C 1.1 22 0 21 0 19.2 L 0 14.2 L 11.2 14.2 C 13.4 14.2 14.5 13.3 14.5 11.4 Z" />
+                <path
+                  fill-rule="evenodd"
+                  d="M 37.5 0 L 47.5 0 L 59.5 22 L 48.5 22 L 46.3 17.8 L 38.7 17.8 L 36.5 22 L 25.5 22 Z M 42.5 6.2 L 39.8 12.6 L 45.2 12.6 Z"
+                />
+                <path d="M 73.5 0 L 86 0 L 86 6.8 L 74.2 6.8 C 70.6 6.8 68.8 8.4 68.8 11 C 68.8 13.6 70.6 15.2 74.2 15.2 L 86 15.2 L 86 22 L 73.5 22 C 63.8 22 59 17.4 59 11 C 59 4.6 63.8 0 73.5 0 Z" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- LAYER 3: BADGE KANAN ATAS — PERISAI EMAS "GOLD TECHINICIAN" (top: 14px, right: 34px, 118px x 124px) -->
+          <div
+            id="cert-top-badge"
+            style="position: absolute; top: 14px; right: 34px; width: 118px; height: 124px;"
+          >
+            <!-- Badge Vektor Perisai Emas Presisi -->
+            <svg
+              id="gold-shield-svg"
+              viewBox="0 0 118 124"
+              width="118"
+              height="124"
+              class="w-full h-full"
+              style="filter: drop-shadow(0 5px 7px rgba(0, 18, 42, 0.42));"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <!-- Gradien Bingkai Luar Miring: Kuning Emas Terang (#f4df4e) Kiri Atas ke Emas Amber Tua (#bd760b) Kanan Bawah -->
+                <linearGradient id="goldShieldFrameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f4df4e" />
+                  <stop offset="48%" stop-color="#df9e1a" />
+                  <stop offset="100%" stop-color="#bd760b" />
+                </linearGradient>
+
+                <!-- Gradien Bidang Dalam Perisai: Amber Hangat (#b86e08) Atas ke Kuning Emas Cerah (#efd03b) Bawah -->
+                <linearGradient id="goldShieldInnerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#b86e08" />
+                  <stop offset="52%" stop-color="#d69116" />
+                  <stop offset="100%" stop-color="#efd03b" />
+                </linearGradient>
+              </defs>
+
+              <!-- Bentuk Perisai Segi Lima Bagian Atas Datar (Sisi lurus vertikal hingga ~61% tinggi = 75.6px, meruncing ke (59, 124)) -->
+              <polygon
+                points="0,0 118,0 118,75.6 59,124 0,75.6"
+                fill="url(#goldShieldFrameGrad)"
+              />
+
+              <!-- Bidang Dalam Perisai (Inset ~7.5% = 9px) -->
+              <polygon
+                points="9,9 109,9 109,71.5 59,112.5 9,71.5"
+                fill="url(#goldShieldInnerGrad)"
+              />
+
+              <!-- Garis Bevel Tipis Pemisah di Tepi Dalam Bingkai -->
+              <polygon
+                points="9,9 109,9 109,71.5 59,112.5 9,71.5"
+                fill="none"
+                stroke="#f8e878"
+                stroke-width="0.9"
+                stroke-opacity="0.7"
+              />
+              <polygon
+                points="8.2,8.2 109.8,8.2 109.8,72 59,113.5 8.2,72"
+                fill="none"
+                stroke="#8f5404"
+                stroke-width="0.8"
+                stroke-opacity="0.45"
+              />
+
+              <!-- Teks "GOLD" (Montserrat ExtraBold 800, Putih Murni) -->
+              <text
+                id="cert-badge-top"
+                x="59"
+                y="54"
+                text-anchor="middle"
+                fill="#ffffff"
+                font-family="Montserrat, sans-serif"
+                font-weight="800"
+                font-size="25"
+                letter-spacing="0.4"
+              >
+                GOLD
+              </text>
+
+              <!-- Teks "TECHINICIAN" (Montserrat Light 300, Putih Murni) -->
+              <text
+                id="cert-badge-sub"
+                x="59"
+                y="72"
+                text-anchor="middle"
+                fill="#ffffff"
+                font-family="Montserrat, sans-serif"
+                font-weight="300"
+                font-size="11.2"
+                letter-spacing="0.7"
+              >
+                TECHINICIAN
+              </text>
+            </svg>
+
+            <!-- Gambar Badge Kustom (Jika Diunggah) -->
+            <img
+              id="custom-badge-img"
+              alt="Custom Badge"
+              class="hidden w-full h-full object-contain drop-shadow-md"
+            />
+          </div>
+
+          <!-- LAYER 4: TIPOGRAFI UTAMA SERTIFIKAT -->
+          <!-- CERTIFICATE (top: 132px) -->
+          <div
+            class="absolute left-0 right-0 text-center"
+            style="top: 132px;"
+          >
+            <div id="cert-title" class="cert-gold-title">CERTIFICATE</div>
+          </div>
+
+          <!-- OF TRAINER (top: 210px) -->
+          <div
+            class="absolute left-0 right-0 text-center"
+            style="top: 210px;"
+          >
+            <div id="cert-subtitle" class="cert-gold-subtitle">OF TRAINER</div>
+          </div>
+
+          <!-- Nama Peserta Great Vibes (94px) di Atas Garis Emas 670px -->
+          <div
+            class="absolute left-0 right-0 flex justify-center items-end"
+            style="top: 244px; height: 112px; z-index: 10;"
+          >
+            <div id="cert-recipient" class="cert-recipient-script">Ahmad Taufik</div>
+          </div>
+
+          <!-- Garis Horizontal Emas Selebar 670px -->
+          <div
+            class="absolute left-0 right-0 flex justify-center"
+            style="top: 356px; z-index: 5;"
+          >
+            <div class="cert-gold-divider"></div>
+          </div>
+
+          <!-- Baris Program & Keterangan Lokasi/Tanggal -->
+          <div
+            class="absolute left-0 right-0 text-center px-12"
+            style="top: 372px;"
+          >
+            <div
+              id="cert-program"
+              style="font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 16.5px; color: #ffffff; line-height: 1.4;"
+            >
+              Blue Technician (Cross Competence System Technician)
+            </div>
+            <div
+              id="cert-location-date"
+              style="font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 15.5px; color: #ffffff; line-height: 1.45; margin-top: 2px;"
+            >
+              Yang dilaksanakan di Indomobil JAC PIK pada 05 Oktober 2026
+            </div>
+          </div>
+
+          <!-- LAYER 5: AREA TANDA TANGAN 2 PENYELENGGARA (BAWAH KIRI & BAWAH KANAN) -->
+          <!-- Penyelenggara 1 (Kiri, pusat di x=267px -> lebar 220px dimulai di left: 157px, garis emas di y=668px) -->
+          <div
+            class="absolute flex flex-col items-center"
+            style="left: 157px; top: 590px; width: 220px;"
+          >
+            <!-- Area Tanda Tangan (Tinggi 78px) -->
+            <div class="w-full h-[78px] flex items-end justify-center overflow-visible">
+              <img
+                id="cert-sig-img-1"
+                alt="Tanda Tangan Penyelenggara 1"
+                class="hidden max-h-[76px] max-w-[195px] object-contain pointer-events-none"
+                style="transform-origin: bottom center;"
+              />
+            </div>
+            <!-- Garis Horizontal Emas (#e2ba64, lebar 155px, tinggi 2.5px) -->
+            <div style="width: 155px; height: 2.5px; background-color: #e2ba64;"></div>
+            <!-- Nama Penyelenggara 1 -->
+            <div
+              id="cert-org1-name"
+              style="font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 15px; color: #111827; margin-top: 7px; text-align: center;"
+            >
+              Edo Dwi Putro
+            </div>
+            <!-- Jabatan 1 -->
+            <div
+              id="cert-org1-role"
+              style="font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: 13.5px; color: #6b7280; margin-top: 1px; text-align: center;"
+            >
+              Penyelenggara
+            </div>
+          </div>
+
+          <!-- Penyelenggara 2 (Kanan, pusat di x=757px -> lebar 220px dimulai di right: 157px, garis emas di y=668px) -->
+          <div
+            class="absolute flex flex-col items-center"
+            style="right: 157px; top: 590px; width: 220px;"
+          >
+            <!-- Area Tanda Tangan (Tinggi 78px) -->
+            <div class="w-full h-[78px] flex items-end justify-center overflow-visible">
+              <img
+                id="cert-sig-img-2"
+                alt="Tanda Tangan Penyelenggara 2"
+                class="hidden max-h-[76px] max-w-[195px] object-contain pointer-events-none"
+                style="transform-origin: bottom center;"
+              />
+            </div>
+            <!-- Garis Horizontal Emas (#e2ba64, lebar 155px, tinggi 2.5px) -->
+            <div style="width: 155px; height: 2.5px; background-color: #e2ba64;"></div>
+            <!-- Nama Penyelenggara 2 -->
+            <div
+              id="cert-org2-name"
+              style="font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 15px; color: #111827; margin-top: 7px; text-align: center;"
+            >
+              Reggie Kurnia
+            </div>
+            <!-- Jabatan 2 -->
+            <div
+              id="cert-org2-role"
+              style="font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: 13.5px; color: #6b7280; margin-top: 1px; text-align: center;"
+            >
+              Penyelenggara
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * KONFIGURASI DEFAULT & STATE APLIKASI
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'jac_cert_gold_shield_v2';
+
+    const DEFAULT_DATA = {
+      recipient: 'Ahmad Taufik',
+      location: 'Indomobil JAC PIK',
+      dateText: '05 Oktober 2026',
+      datePicker: '2026-10-05',
+      title: 'CERTIFICATE',
+      subtitle: 'OF TRAINER',
+      program: 'Blue Technician (Cross Competence System Technician)',
+      badgeTop: 'GOLD',
+      badgeSub: 'TECHINICIAN',
+      customBadge: '',
+      customMedal: '',
+      customBg: '',
+      customBgName: '',
+      customBgDim: '',
+      bgFit: 'fill',
+      showTopLogos: true,
+      showTopBadge: true,
+      org1Name: 'Edo Dwi Putro',
+      org1Role: 'Penyelenggara',
+      org2Name: 'Reggie Kurnia',
+      org2Role: 'Penyelenggara',
+      sigScale1: 100,
+      sigScale2: 100,
+      sigData1: '',
+      sigData2: '',
+    };
+
+    const BULAN_ID = [
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
+    ];
+
+    let customBadgeDataUrl = '';
+    let customMedalDataUrl = '';
+    let customBgDataUrl = '';
+    let customBgFileName = '';
+    let customBgDimText = '';
+    const sigPads = {};
+
+    /**
+     * ============================================================================
+     * NOTIFIKASI TOAST NON-BLOCKING
+     * ============================================================================
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100',
+        warning: 'bg-amber-950/95 border-amber-500/60 text-amber-100',
+        info: 'bg-slate-900/95 border-sky-500/60 text-slate-100',
+      };
+
+      const dotColors = {
+        success: 'bg-emerald-400',
+        warning: 'bg-amber-400',
+        info: 'bg-sky-400',
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold backdrop-blur-md transition-all duration-300 opacity-0 translate-y-2 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full shrink-0 ${dotColors[type] || dotColors.info}"></span>
+        <span>${message}</span>
+      `;
+
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 300);
+      }, 3200);
+    }
+
+    function applyBgFit(fitMode) {
+      const imgEl = document.getElementById('custom-bg-img');
+      if (!imgEl) return;
+      imgEl.classList.remove('object-fill', 'object-cover', 'object-contain');
+      if (fitMode === 'cover') {
+        imgEl.classList.add('object-cover');
+      } else if (fitMode === 'contain') {
+        imgEl.classList.add('object-contain');
+      } else {
+        imgEl.classList.add('object-fill');
+      }
+    }
+
+    function applyLayerVisibility() {
+      const logosEl = document.getElementById('cert-top-logos');
+      const badgeEl = document.getElementById('cert-top-badge');
+      const showLogos = document.getElementById('toggle-top-logos').checked;
+      const showBadge = document.getElementById('toggle-top-badge').checked;
+
+      if (logosEl) logosEl.classList.toggle('hidden', !showLogos);
+      if (badgeEl) badgeEl.classList.toggle('hidden', !showBadge);
+    }
+
+    function setCustomBg(dataUrl, fileName = '', dimText = '') {
+      const svgEl = document.getElementById('default-bg-svg');
+      const imgEl = document.getElementById('custom-bg-img');
+      const resetBtn = document.getElementById('btn-reset-bg');
+      const thumbImg = document.getElementById('bg-preview-thumb');
+      const defaultThumb = document.getElementById('bg-default-thumb');
+      const statusText = document.getElementById('bg-status-text');
+      const dimBadge = document.getElementById('bg-dim-badge');
+
+      customBgDataUrl = dataUrl || '';
+      customBgFileName = fileName || '';
+      customBgDimText = dimText || '';
+
+      if (customBgDataUrl) {
+        svgEl.classList.add('hidden');
+        imgEl.src = customBgDataUrl;
+        applyBgFit(document.getElementById('select-bg-fit').value);
+        imgEl.classList.remove('hidden');
+        resetBtn.classList.remove('hidden');
+
+        thumbImg.src = customBgDataUrl;
+        thumbImg.classList.remove('hidden');
+        defaultThumb.classList.add('hidden');
+        statusText.textContent = customBgFileName || 'Background Kustom Aktif';
+        dimBadge.textContent = customBgDimText || 'Custom';
+      } else {
+        svgEl.classList.remove('hidden');
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+
+        thumbImg.src = '';
+        thumbImg.classList.add('hidden');
+        defaultThumb.classList.remove('hidden');
+        statusText.textContent = 'Ganti Background (Upload Gambar)';
+        dimBadge.textContent = '1024×740 px';
+      }
+    }
+
+    function resetCustomBg() {
+      setCustomBg('', '', '');
+      saveToStorage();
+      showToast('Background dikembalikan ke template standar JAC.', 'info');
+    }
+
+    function handleBgFileUpload(file) {
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Format file tidak didukung. Pilih gambar JPG, PNG, atau WEBP.', 'warning');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const rawUrl = ev.target.result;
+        const probeImg = new Image();
+        probeImg.onload = () => {
+          const dimLabel = `${probeImg.naturalWidth}×${probeImg.naturalHeight} px`;
+          setCustomBg(rawUrl, file.name, dimLabel);
+          saveToStorage();
+          showToast(`Background "${file.name}" berhasil diterapkan!`, 'success');
+        };
+        probeImg.onerror = () => {
+          showToast('Gagal memuat gambar background. Coba file lain.', 'warning');
+        };
+        probeImg.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /**
+     * ============================================================================
+     * RENDER ORNAMEN VEKTOR (GUILLOCHE WAVES & 24-TOOTH FLUTED GOLD MEDAL)
+     * ============================================================================
+     */
+    function renderCertificateVectors() {
+      // 1. Lapisan Pola Garis Gelombang Halus (Guilloche Waves sesuai Certificate Training Template_2.jpg)
+      const guillocheGroup = document.getElementById('guilloche-layer');
+      if (guillocheGroup) {
+        let paths = '';
+        for (let i = 0; i < 16; i++) {
+          const offset = i * 4.5;
+          const shiftX = i * 7.2;
+          // Gelombang atas: berpilin menyempit di kiri atas (x~95, y~78), turun ke lembah kiri-tengah, naik melengkung ke kanan atas
+          paths += `<path d="M -25 ${26 + offset} C ${145 + shiftX * 0.55} ${135 - offset * 0.55}, ${225 + shiftX * 0.45} ${225 - offset * 0.35}, ${485 + shiftX * 0.3} ${95 + offset * 0.45} S ${860 - shiftX * 0.25} ${35 + offset * 0.75}, 1050 ${105 + offset * 0.65}" />`;
+          // Kipas gelombang sudut kiri bawah melengkung cembung ke atas lalu masuk ke pita kiri
+          paths += `<path d="M -25 ${326 + offset * 1.45} C ${105 + shiftX * 0.35} ${342 + offset * 1.25}, ${205 + shiftX * 0.4} ${415 + offset * 0.9}, ${315 - shiftX * 0.35} 524" />`;
+          // Kipas gelombang sudut kanan bawah melengkung cekung dari kanan tengah masuk ke pita kanan
+          paths += `<path d="M 1050 ${296 + offset * 1.5} C ${925 - shiftX * 0.35} ${365 + offset * 1.15}, ${825 - shiftX * 0.35} ${435 + offset * 0.8}, ${720 + shiftX * 0.35} 524" />`;
+        }
+        guillocheGroup.innerHTML = paths;
+      }
+
+      // 2. Medali Emas Bergerigi Halus 24 Lengkungan Sinus (Smooth Scalloped Gold Seal) di (512, 554)
+      const rimPath = document.getElementById('fluted-medal-rim');
+      if (rimPath) {
+        const cx = 512;
+        const cy = 554;
+        const waves = 24;
+        const rBase = 50.2;
+        const amp = 1.65;
+        const steps = 360;
+        let d = '';
+        for (let i = 0; i <= steps; i++) {
+          const theta = (i / steps) * Math.PI * 2;
+          const r = rBase + amp * Math.cos(waves * theta);
+          const x = cx + r * Math.cos(theta);
+          const y = cy + r * Math.sin(theta);
+          d += i === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)} ` : `L ${x.toFixed(2)} ${y.toFixed(2)} `;
+        }
+        d += 'Z';
+        rimPath.setAttribute('d', d);
+      }
+
+      // 3. Sepasang Cabang Daun Salam Simetris (Tangkai Melengkung + 13 Pasang Daun Runcing #734808)
+      const wreathLayer = document.getElementById('laurel-wreath-layer');
+      if (wreathLayer) {
+        const cx = 512;
+        const cy = 554;
+        const stemR = 32.5;
+        const startDeg = 116; // Pangkal bawah dekat bintang
+        const endDeg = 246;   // Puncak terbuka di bagian atas
+        const leafCount = 13;
+
+        // Tangkai melengkung kiri & kanan
+        const toXY = (deg, radOffset = 0) => {
+          const rad = (deg * Math.PI) / 180;
+          const r = stemR + radOffset;
+          return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+        };
+
+        const [lx0, ly0] = toXY(startDeg);
+        const [lx1, ly1] = toXY(endDeg);
+        const [rx0, ry0] = [cx - (lx0 - cx), ly0];
+        const [rx1, ry1] = [cx - (lx1 - cx), ly1];
+
+        let html = `
+          <path d="M ${lx0.toFixed(2)} ${ly0.toFixed(2)} A ${stemR} ${stemR} 0 0 1 ${lx1.toFixed(2)} ${ly1.toFixed(2)}"
+                fill="none" stroke="#734808" stroke-width="1.25" stroke-linecap="round" />
+          <path d="M ${rx0.toFixed(2)} ${ry0.toFixed(2)} A ${stemR} ${stemR} 0 0 0 ${rx1.toFixed(2)} ${ry1.toFixed(2)}"
+                fill="none" stroke="#734808" stroke-width="1.25" stroke-linecap="round" />
+        `;
+
+        // 13 pasang daun runcing mengarah ke atas sepanjang tangkai kiri & kanan
+        for (let i = 0; i < leafCount; i++) {
+          const t = i / (leafCount - 1);
+          const deg = startDeg + 4 + t * (endDeg - startDeg - 6);
+          const rad = (deg * Math.PI) / 180;
+
+          const tangentDeg = deg + 90;
+          const sizeScale = 0.82 + Math.sin(t * Math.PI) * 0.28;
+          const len = 8.4 * sizeScale;
+          const wid = 2.7 * sizeScale;
+
+          const bx = cx + stemR * Math.cos(rad);
+          const by = cy + stemR * Math.sin(rad);
+
+          const outAngle = tangentDeg - 26;
+          const inAngle = tangentDeg + 28;
+
+          const leafShape = `M 0 0 C ${(wid).toFixed(2)} ${(-len * 0.35).toFixed(2)}, ${(wid * 0.85).toFixed(2)} ${(-len * 0.78).toFixed(2)}, 0 ${(-len).toFixed(2)} C ${(-wid * 0.85).toFixed(2)} ${(-len * 0.78).toFixed(2)}, ${(-wid).toFixed(2)} ${(-len * 0.35).toFixed(2)}, 0 0 Z`;
+
+          // Sisi Kiri
+          html += `<g transform="translate(${bx.toFixed(2)}, ${by.toFixed(2)}) rotate(${(outAngle + 90).toFixed(1)})" fill="#734808"><path d="${leafShape}" /></g>`;
+          html += `<g transform="translate(${bx.toFixed(2)}, ${by.toFixed(2)}) rotate(${(inAngle + 90).toFixed(1)})" fill="#734808"><path d="${leafShape}" /></g>`;
+
+          // Sisi Kanan (Simetris Cermin)
+          const rbx = cx - (bx - cx);
+          html += `<g transform="translate(${rbx.toFixed(2)}, ${by.toFixed(2)}) rotate(${(-(outAngle + 90)).toFixed(1)})" fill="#734808"><path d="${leafShape}" /></g>`;
+          html += `<g transform="translate(${rbx.toFixed(2)}, ${by.toFixed(2)}) rotate(${(-(inAngle + 90)).toFixed(1)})" fill="#734808"><path d="${leafShape}" /></g>`;
+        }
+
+        wreathLayer.innerHTML = html;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * AUTO-SCALING PRATINJAU RESPONSIF (1024px x 740px)
+     * ============================================================================
+     */
+    function updatePreviewScale() {
+      const area = document.getElementById('preview-area');
+      const wrapper = document.getElementById('scale-wrapper');
+      const canvas = document.getElementById('certificate-canvas');
+      if (!area || !wrapper || !canvas) return;
+
+      const style = window.getComputedStyle(area);
+      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+
+      const availW = Math.max(280, area.clientWidth - padX);
+      const availH = Math.max(220, area.clientHeight - padY);
+
+      const isDesktop = window.innerWidth >= 1024;
+      const scale = isDesktop
+        ? Math.min(availW / 1024, availH / 740, 1)
+        : Math.min(availW / 1024, 1);
+
+      wrapper.style.width = `${Math.round(1024 * scale)}px`;
+      wrapper.style.height = `${Math.round(740 * scale)}px`;
+      canvas.style.transform = `scale(${scale})`;
+    }
+
+    /**
+     * ============================================================================
+     * SINKRONISASI DATA REAL-TIME KE SERTIFIKAT
+     * ============================================================================
+     */
+    function syncRecipientText() {
+      const input = document.getElementById('input-recipient');
+      const target = document.getElementById('cert-recipient');
+      const badge = document.getElementById('font-size-badge');
+
+      const name = input.value.trim() || 'Ahmad Taufik';
+      target.textContent = name;
+
+      // Auto-fit ukuran font jika nama peserta sangat panjang
+      let size = 94;
+      if (name.length > 18) {
+        size = Math.max(48, Math.round(94 * (18 / name.length) * 1.12));
+      }
+      target.style.fontSize = `${size}px`;
+      badge.textContent = `${size}px`;
+    }
+
+    function syncLocationAndDate() {
+      const loc = document.getElementById('input-location').value.trim() || 'Indomobil JAC PIK';
+      const dateStr = document.getElementById('input-date-text').value.trim() || '05 Oktober 2026';
+      document.getElementById(
+        'cert-location-date'
+      ).textContent = `Yang dilaksanakan di ${loc} pada ${dateStr}`;
+    }
+
+    function setCustomBadge(dataUrl) {
+      const svgEl = document.getElementById('gold-shield-svg');
+      const imgEl = document.getElementById('custom-badge-img');
+      const resetBtn = document.getElementById('btn-reset-badge');
+      customBadgeDataUrl = dataUrl || '';
+
+      if (customBadgeDataUrl) {
+        svgEl.classList.add('hidden');
+        imgEl.src = customBadgeDataUrl;
+        imgEl.classList.remove('hidden');
+        resetBtn.classList.remove('hidden');
+      } else {
+        svgEl.classList.remove('hidden');
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+      }
+    }
+
+    function resetCustomBadge() {
+      setCustomBadge('');
+      saveToStorage();
+      showToast('Badge dikembalikan ke perisai emas GOLD TECHINICIAN.', 'info');
+    }
+
+    function setCustomMedal(dataUrl) {
+      const groupEl = document.getElementById('default-jac-medal-group');
+      const imgEl = document.getElementById('custom-medal-img');
+      const resetBtn = document.getElementById('btn-reset-medal');
+      customMedalDataUrl = dataUrl || '';
+
+      if (customMedalDataUrl) {
+        groupEl.classList.add('hidden');
+        imgEl.src = customMedalDataUrl;
+        imgEl.classList.remove('hidden');
+        resetBtn.classList.remove('hidden');
+      } else {
+        groupEl.classList.remove('hidden');
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+      }
+    }
+
+    function resetCustomMedal() {
+      setCustomMedal('');
+      saveToStorage();
+      showToast('Medali dikembalikan ke Medali Emas Pita JAC.', 'info');
+    }
+
+    /**
+     * ============================================================================
+     * TANDA TANGAN DIGITAL 2 PENYELENGGARA (DRAW + UPLOAD AUTO-TRANSPARAN)
+     * ============================================================================
+     */
+    function createSignatureController(index) {
+      const canvas = document.getElementById(`pad-canvas-${index}`);
+      const hint = document.getElementById(`pad-hint-${index}`);
+      const certImg = document.getElementById(`cert-sig-img-${index}`);
+      const scaleSlider = document.getElementById(`scale-sig-${index}`);
+      const scaleLabel = document.getElementById(`scale-label-${index}`);
+      const ctx = canvas.getContext('2d');
+
+      let inkColor = '#111827';
+      let isDrawing = false;
+      let hasContent = false;
+      let undoStack = [];
+
+      function updateScale() {
+        const val = parseInt(scaleSlider.value, 10) || 100;
+        scaleLabel.textContent = `${val}%`;
+        certImg.style.transform = `scale(${val / 100})`;
+      }
+
+      scaleSlider.addEventListener('input', () => {
+        updateScale();
+        saveToStorage();
+      });
+
+      function syncImageToCert() {
+        if (!hasContent) {
+          certImg.classList.add('hidden');
+          certImg.src = '';
+          hint.classList.remove('hidden');
+          return;
+        }
+        hint.classList.add('hidden');
+        certImg.src = canvas.toDataURL('image/png');
+        certImg.classList.remove('hidden');
+        updateScale();
+      }
+
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const rx = canvas.width / rect.width;
+        const ry = canvas.height / rect.height;
+        const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * rx,
+          y: (clientY - rect.top) * ry,
+        };
+      }
+
+      function startStroke(e) {
+        e.preventDefault();
+        if (undoStack.length >= 20) undoStack.shift();
+        undoStack.push(canvas.toDataURL('image/png'));
+        isDrawing = true;
+        const pos = getPointerPos(e);
+        ctx.strokeStyle = inkColor;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+
+      function drawStroke(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPointerPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        hasContent = true;
+        syncImageToCert();
+      }
+
+      function endStroke() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        ctx.closePath();
+        syncImageToCert();
+        saveToStorage();
+      }
+
+      canvas.addEventListener('mousedown', startStroke);
+      canvas.addEventListener('mousemove', drawStroke);
+      window.addEventListener('mouseup', endStroke);
+      canvas.addEventListener('touchstart', startStroke, { passive: false });
+      canvas.addEventListener('touchmove', drawStroke, { passive: false });
+      canvas.addEventListener('touchend', endStroke);
+
+      // Handler Upload File Tanda Tangan + Auto-Hapus Background Putih
+      const fileInput = document.getElementById(`file-sig-${index}`);
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            if (undoStack.length >= 20) undoStack.shift();
+            undoStack.push(canvas.toDataURL('image/png'));
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width = img.width;
+            offCanvas.height = img.height;
+            const octx = offCanvas.getContext('2d');
+            octx.drawImage(img, 0, 0);
+
+            // Pixel thresholding untuk menghapus latar kertas putih
+            if (document.getElementById(`autotrans-${index}`).checked) {
+              const imgData = octx.getImageData(0, 0, offCanvas.width, offCanvas.height);
+              const d = imgData.data;
+              for (let i = 0; i < d.length; i += 4) {
+                const r = d[i];
+                const g = d[i + 1];
+                const b = d[i + 2];
+                if (r > 210 && g > 210 && b > 210) {
+                  d[i + 3] = 0;
+                }
+              }
+              octx.putImageData(imgData, 0, 0);
+            }
+
+            const ratio = Math.min(
+              (canvas.width - 16) / offCanvas.width,
+              (canvas.height - 10) / offCanvas.height
+            );
+            const dw = offCanvas.width * ratio;
+            const dh = offCanvas.height * ratio;
+            ctx.drawImage(
+              offCanvas,
+              (canvas.width - dw) / 2,
+              (canvas.height - dh) / 2,
+              dw,
+              dh
+            );
+
+            hasContent = true;
+            syncImageToCert();
+            saveToStorage();
+            showToast(`Tanda tangan Penyelenggara ${index} berhasil diunggah.`, 'success');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        fileInput.value = '';
+      });
+
+      sigPads[index] = {
+        setColor(color) {
+          inkColor = color;
+        },
+        undo() {
+          if (!undoStack.length) {
+            this.clear(false);
+            return;
+          }
+          const prevUrl = undoStack.pop();
+          const img = new Image();
+          img.onload = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0);
+            const alphaCheck = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            hasContent = false;
+            for (let i = 3; i < alphaCheck.length; i += 4) {
+              if (alphaCheck[i] > 0) {
+                hasContent = true;
+                break;
+              }
+            }
+            syncImageToCert();
+            saveToStorage();
+          };
+          img.src = prevUrl;
+        },
+        clear(notify = true) {
+          undoStack = [];
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          hasContent = false;
+          syncImageToCert();
+          saveToStorage();
+          if (notify) showToast(`Tanda tangan Penyelenggara ${index} dihapus.`, 'info');
+        },
+        getDataURL() {
+          return hasContent ? canvas.toDataURL('image/png') : '';
+        },
+        loadDataURL(url) {
+          if (!url) return;
+          const img = new Image();
+          img.onload = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0);
+            hasContent = true;
+            syncImageToCert();
+          };
+          img.src = url;
+        },
+        updateScale,
+      };
+    }
+
+    function switchSigTab(index, mode) {
+      const drawPanel = document.getElementById(`panel-draw-${index}`);
+      const uploadPanel = document.getElementById(`panel-upload-${index}`);
+      const drawTab = document.getElementById(`tab-draw-${index}`);
+      const uploadTab = document.getElementById(`tab-upload-${index}`);
+
+      if (mode === 'draw') {
+        drawPanel.classList.remove('hidden');
+        uploadPanel.classList.add('hidden');
+        drawTab.className = 'px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition';
+        uploadTab.className = 'px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+      } else {
+        drawPanel.classList.add('hidden');
+        uploadPanel.classList.remove('hidden');
+        uploadTab.className = 'px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition';
+        drawTab.className = 'px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+      }
+    }
+
+    function setInkColor(index, color, btnEl) {
+      if (sigPads[index]) sigPads[index].setColor(color);
+      document.querySelectorAll(`.ink-btn-${index}`).forEach((b) => {
+        b.classList.remove('ring-2', 'ring-amber-400');
+        b.classList.add('ring-1', 'ring-slate-500');
+      });
+      if (btnEl) {
+        btnEl.classList.remove('ring-1', 'ring-slate-500');
+        btnEl.classList.add('ring-2', 'ring-amber-400');
+      }
+    }
+
+    function undoSig(index) {
+      if (sigPads[index]) sigPads[index].undo();
+    }
+
+    function clearSig(index) {
+      if (sigPads[index]) sigPads[index].clear(true);
+    }
+
+    /**
+     * ============================================================================
+     * EXPORT PNG HD 3X (3072 x 2220 px) VIA HTML2CANVAS SETELAH DOCUMENT.FONTS.READY
+     * ============================================================================
+     */
+    async function downloadHDPNG() {
+      const btn = document.getElementById('btn-export-png');
+      const certEl = document.getElementById('certificate-canvas');
+      const recipientName = document.getElementById('input-recipient').value.trim() || 'Peserta';
+
+      const origHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `
+        <svg class="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+        </svg>
+        <span>Merender PNG HD...</span>
+      `;
+
+      try {
+        await document.fonts.ready;
+
+        // Kloning elemen sertifikat ke container offscreen skala 1:1 (1024 x 740)
+        // agar hasil html2canvas scale: 3 tepat 3072 x 2220 px tanpa distorsi transform
+        const clone = certEl.cloneNode(true);
+        clone.style.transform = 'none';
+        clone.style.position = 'fixed';
+        clone.style.left = '-9999px';
+        clone.style.top = '0';
+        clone.style.width = '1024px';
+        clone.style.height = '740px';
+        clone.style.boxShadow = 'none';
+        document.body.appendChild(clone);
+
+        const renderedCanvas = await html2canvas(clone, {
+          scale: 3,
+          width: 1024,
+          height: 740,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false,
+        });
+
+        document.body.removeChild(clone);
+
+        const safeFileName = recipientName
+          .replace(/[^a-zA-Z0-9\s-_]/g, '')
+          .trim()
+          .replace(/\s+/g, '_');
+
+        const link = document.createElement('a');
+        link.download = `Sertifikat_JAC_${safeFileName || 'Peserta'}.png`;
+        link.href = renderedCanvas.toDataURL('image/png', 1.0);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showToast('Sertifikat PNG HD (3072×2220 px) berhasil diunduh!', 'success');
+      } catch (err) {
+        console.error('Export PNG gagal:', err);
+        showToast('Gagal mengekspor PNG HD. Silakan gunakan Cetak / PDF.', 'warning');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * PENYIMPANAN OTOMATIS LOCALSTORAGE (AMAN ERROR) & RESET DEFAULT
+     * ============================================================================
+     */
+    function saveToStorage() {
+      const basePayload = {
+        recipient: document.getElementById('input-recipient').value,
+        location: document.getElementById('input-location').value,
+        dateText: document.getElementById('input-date-text').value,
+        datePicker: document.getElementById('input-date-picker').value,
+        title: document.getElementById('input-title').value,
+        subtitle: document.getElementById('input-subtitle').value,
+        program: document.getElementById('input-program').value,
+        badgeTop: document.getElementById('input-badge-top').value,
+        badgeSub: document.getElementById('input-badge-sub').value,
+        customBadge: customBadgeDataUrl,
+        customMedal: customMedalDataUrl,
+        bgFit: document.getElementById('select-bg-fit').value,
+        showTopLogos: document.getElementById('toggle-top-logos').checked,
+        showTopBadge: document.getElementById('toggle-top-badge').checked,
+        org1Name: document.getElementById('input-org1-name').value,
+        org1Role: document.getElementById('input-org1-role').value,
+        org2Name: document.getElementById('input-org2-name').value,
+        org2Role: document.getElementById('input-org2-role').value,
+        sigScale1: document.getElementById('scale-sig-1').value,
+        sigScale2: document.getElementById('scale-sig-2').value,
+        sigData1: sigPads[1] ? sigPads[1].getDataURL() : '',
+        sigData2: sigPads[2] ? sigPads[2].getDataURL() : '',
+      };
+
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            ...basePayload,
+            customBg: customBgDataUrl,
+            customBgName: customBgFileName,
+            customBgDim: customBgDimText,
+          })
+        );
+      } catch (e) {
+        // Fallback jika ukuran file gambar background melebihi kuota localStorage
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(basePayload));
+        } catch (err) {}
+      }
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+
+        if (data.recipient !== undefined) document.getElementById('input-recipient').value = data.recipient;
+        if (data.location !== undefined) document.getElementById('input-location').value = data.location;
+        if (data.dateText !== undefined) document.getElementById('input-date-text').value = data.dateText;
+        if (data.datePicker) document.getElementById('input-date-picker').value = data.datePicker;
+
+        const fieldMap = [
+          ['input-title', 'cert-title', data.title, DEFAULT_DATA.title],
+          ['input-subtitle', 'cert-subtitle', data.subtitle, DEFAULT_DATA.subtitle],
+          ['input-program', 'cert-program', data.program, DEFAULT_DATA.program],
+          ['input-badge-top', 'cert-badge-top', data.badgeTop, DEFAULT_DATA.badgeTop],
+          ['input-badge-sub', 'cert-badge-sub', data.badgeSub, DEFAULT_DATA.badgeSub],
+          ['input-org1-name', 'cert-org1-name', data.org1Name, DEFAULT_DATA.org1Name],
+          ['input-org1-role', 'cert-org1-role', data.org1Role, DEFAULT_DATA.org1Role],
+          ['input-org2-name', 'cert-org2-name', data.org2Name, DEFAULT_DATA.org2Name],
+          ['input-org2-role', 'cert-org2-role', data.org2Role, DEFAULT_DATA.org2Role],
+        ];
+
+        fieldMap.forEach(([inId, outId, val, fallback]) => {
+          if (val !== undefined) {
+            document.getElementById(inId).value = val;
+            document.getElementById(outId).textContent = val.trim() || fallback;
+          }
+        });
+
+        if (data.bgFit) {
+          document.getElementById('select-bg-fit').value = data.bgFit;
+        }
+
+        if (data.showTopLogos !== undefined) {
+          document.getElementById('toggle-top-logos').checked = Boolean(data.showTopLogos);
+        }
+
+        if (data.showTopBadge !== undefined) {
+          document.getElementById('toggle-top-badge').checked = Boolean(data.showTopBadge);
+        }
+        applyLayerVisibility();
+
+        if (data.customBadge) {
+          setCustomBadge(data.customBadge);
+        }
+
+        if (data.customMedal) {
+          setCustomMedal(data.customMedal);
+        }
+
+        if (data.customBg) {
+          setCustomBg(data.customBg, data.customBgName || '', data.customBgDim || '');
+        }
+
+        if (data.sigScale1 !== undefined) document.getElementById('scale-sig-1').value = data.sigScale1;
+        if (data.sigScale2 !== undefined) document.getElementById('scale-sig-2').value = data.sigScale2;
+
+        if (sigPads[1]) {
+          sigPads[1].updateScale();
+          if (data.sigData1) sigPads[1].loadDataURL(data.sigData1);
+        }
+        if (sigPads[2]) {
+          sigPads[2].updateScale();
+          if (data.sigData2) sigPads[2].loadDataURL(data.sigData2);
+        }
+
+        syncRecipientText();
+        syncLocationAndDate();
+      } catch (e) {
+        // Abaikan jika data korup
+      }
+    }
+
+    function resetDefault() {
+      document.getElementById('input-recipient').value = DEFAULT_DATA.recipient;
+      document.getElementById('input-location').value = DEFAULT_DATA.location;
+      document.getElementById('input-date-text').value = DEFAULT_DATA.dateText;
+      document.getElementById('input-date-picker').value = DEFAULT_DATA.datePicker;
+      document.getElementById('input-title').value = DEFAULT_DATA.title;
+      document.getElementById('input-subtitle').value = DEFAULT_DATA.subtitle;
+      document.getElementById('input-program').value = DEFAULT_DATA.program;
+      document.getElementById('input-badge-top').value = DEFAULT_DATA.badgeTop;
+      document.getElementById('input-badge-sub').value = DEFAULT_DATA.badgeSub;
+      document.getElementById('input-org1-name').value = DEFAULT_DATA.org1Name;
+      document.getElementById('input-org1-role').value = DEFAULT_DATA.org1Role;
+      document.getElementById('input-org2-name').value = DEFAULT_DATA.org2Name;
+      document.getElementById('input-org2-role').value = DEFAULT_DATA.org2Role;
+      document.getElementById('select-bg-fit').value = DEFAULT_DATA.bgFit;
+      document.getElementById('toggle-top-logos').checked = true;
+      document.getElementById('toggle-top-badge').checked = true;
+
+      document.getElementById('cert-title').textContent = DEFAULT_DATA.title;
+      document.getElementById('cert-subtitle').textContent = DEFAULT_DATA.subtitle;
+      document.getElementById('cert-program').textContent = DEFAULT_DATA.program;
+      document.getElementById('cert-badge-top').textContent = DEFAULT_DATA.badgeTop;
+      document.getElementById('cert-badge-sub').textContent = DEFAULT_DATA.badgeSub;
+      document.getElementById('cert-org1-name').textContent = DEFAULT_DATA.org1Name;
+      document.getElementById('cert-org1-role').textContent = DEFAULT_DATA.org1Role;
+      document.getElementById('cert-org2-name').textContent = DEFAULT_DATA.org2Name;
+      document.getElementById('cert-org2-role').textContent = DEFAULT_DATA.org2Role;
+
+      applyLayerVisibility();
+      setCustomBadge('');
+      setCustomMedal('');
+      setCustomBg('', '', '');
+      syncRecipientText();
+      syncLocationAndDate();
+
+      [1, 2].forEach((idx) => {
+        document.getElementById(`scale-sig-${idx}`).value = 100;
+        if (sigPads[idx]) {
+          sigPads[idx].updateScale();
+          sigPads[idx].clear(false);
+        }
+      });
+
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+
+      showToast('Seluruh data & tanda tangan dikembalikan ke default.', 'info');
+    }
+
+    /**
+     * ============================================================================
+     * INISIALISASI EVENT LISTENER SAAT HALAMAN DIMUAT
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCertificateVectors();
+
+      // Binding input teks real-time
+      document.getElementById('input-recipient').addEventListener('input', () => {
+        syncRecipientText();
+        saveToStorage();
+      });
+
+      document.getElementById('input-location').addEventListener('input', () => {
+        syncLocationAndDate();
+        saveToStorage();
+      });
+
+      document.getElementById('input-date-text').addEventListener('input', () => {
+        syncLocationAndDate();
+        saveToStorage();
+      });
+
+      // Date Picker Kalender -> Format Bahasa Indonesia Otomatis
+      document.getElementById('input-date-picker').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        const [year, month, day] = e.target.value.split('-');
+        const monthName = BULAN_ID[parseInt(month, 10) - 1] || '';
+        const formatted = `${day} ${monthName} ${year}`;
+        document.getElementById('input-date-text').value = formatted;
+        syncLocationAndDate();
+        saveToStorage();
+      });
+
+      const directBindings = [
+        ['input-title', 'cert-title', DEFAULT_DATA.title],
+        ['input-subtitle', 'cert-subtitle', DEFAULT_DATA.subtitle],
+        ['input-program', 'cert-program', DEFAULT_DATA.program],
+        ['input-badge-top', 'cert-badge-top', DEFAULT_DATA.badgeTop],
+        ['input-badge-sub', 'cert-badge-sub', DEFAULT_DATA.badgeSub],
+        ['input-org1-name', 'cert-org1-name', DEFAULT_DATA.org1Name],
+        ['input-org1-role', 'cert-org1-role', DEFAULT_DATA.org1Role],
+        ['input-org2-name', 'cert-org2-name', DEFAULT_DATA.org2Name],
+        ['input-org2-role', 'cert-org2-role', DEFAULT_DATA.org2Role],
+      ];
+
+      directBindings.forEach(([inId, outId, fallback]) => {
+        const el = document.getElementById(inId);
+        const out = document.getElementById(outId);
+        el.addEventListener('input', () => {
+          out.textContent = el.value.trim() || fallback;
+          saveToStorage();
+        });
+      });
+      // Upload Gambar Background Template Kustom (Klik & Drag-and-Drop)
+      const bgDropzone = document.getElementById('bg-dropzone');
+      const bgFileInput = document.getElementById('upload-bg-custom');
+
+      bgDropzone.addEventListener('click', () => bgFileInput.click());
+
+      bgDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        bgDropzone.classList.add('border-amber-400', 'bg-amber-400/10');
+      });
+
+      bgDropzone.addEventListener('dragleave', () => {
+        bgDropzone.classList.remove('border-amber-400', 'bg-amber-400/10');
+      });
+
+      bgDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        bgDropzone.classList.remove('border-amber-400', 'bg-amber-400/10');
+        const file = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files[0] : null;
+        if (file) handleBgFileUpload(file);
+      });
+
+      bgFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) handleBgFileUpload(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('select-bg-fit').addEventListener('change', (e) => {
+        applyBgFit(e.target.value);
+        saveToStorage();
+      });
+
+      document.getElementById('toggle-top-logos').addEventListener('change', () => {
+        applyLayerVisibility();
+        saveToStorage();
+      });
+
+      document.getElementById('toggle-top-badge').addEventListener('change', () => {
+        applyLayerVisibility();
+        saveToStorage();
+      });
+
+      // Upload Gambar Badge Kustom Opsional
+      const badgeFileInput = document.getElementById('upload-badge-custom');
+      if (badgeFileInput) {
+        badgeFileInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          if (!file.type.startsWith('image/')) {
+            showToast('Format file tidak didukung. Pilih gambar PNG atau JPG.', 'warning');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            setCustomBadge(ev.target.result);
+            saveToStorage();
+            showToast('Gambar badge kustom berhasil diterapkan!', 'success');
+          };
+          reader.readAsDataURL(file);
+          badgeFileInput.value = '';
+        });
+      }
+
+      // Upload Gambar Medali Pita JAC Kustom Opsional
+      const medalFileInput = document.getElementById('upload-medal-custom');
+      if (medalFileInput) {
+        medalFileInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          if (!file.type.startsWith('image/')) {
+            showToast('Format file tidak didukung. Pilih gambar PNG atau JPG.', 'warning');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            setCustomMedal(ev.target.result);
+            saveToStorage();
+            showToast('Gambar medali pita JAC kustom berhasil diterapkan!', 'success');
+          };
+          reader.readAsDataURL(file);
+          medalFileInput.value = '';
+        });
+      }
+
+      // Inisialisasi Tanda Tangan 2 Penyelenggara
+      createSignatureController(1);
+      createSignatureController(2);
+
+      // Muat data tersimpan dari localStorage
+      loadFromStorage();
+
+      // Hitung skala pratinjau responsif awal & saat layar di-resize
+      updatePreviewScale();
+      window.addEventListener('resize', updatePreviewScale);
+    });
+  </script>
+</body>
+</html>
